@@ -45,3 +45,13 @@ $RECYCLE.BIN/
 Network Trash Folder
 Temporary Items
 .apdisk
+
+
+# Linkmon folders and items that do not need to be up on git
+
+bin/
+build/
+.gradle/
+.settings/
+*.class
+local.properties
