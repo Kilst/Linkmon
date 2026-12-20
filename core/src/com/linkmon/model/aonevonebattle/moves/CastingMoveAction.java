@@ -25,21 +25,21 @@ public class CastingMoveAction implements IMoveAction {
 				animComp.setState(new AnimationStateAttack(animComp));
 			
 			// apply damage
-			if(animComp.isCurrentAnimationEnded() && ((MoveParticleRenderingComponent)particleObject.getRenderer()).getEffect().isComplete()) {
+			if(animComp.isCurrentAnimationEnded() && (particleObject.getComponent(MoveParticleRenderingComponent.class).getEffect().isComplete())) {
 				// apply damage
-				((OneVOneBattleComponent)target.getExtraComponents()).updateHealth();
+				target.getComponent(OneVOneBattleComponent.class).updateHealth();
 
 				// Stop updating
 				running = false;
 				Gdx.app.log("Move", "running = false");
 				
-				((OneVOneBattleComponent)player.getExtraComponents()).setEnergy(energy);
+				player.getComponent(OneVOneBattleComponent.class).setEnergy(energy);
 				
-				((OneVOneBattleComponent)player.getExtraComponents()).setPlayingTurn(false);
+				player.getComponent(OneVOneBattleComponent.class).setPlayingTurn(false);
 				
 				player.getWorld().removeObjectFromWorld(particleObject);
 				
-				((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+				player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 			}
 		}
 		
@@ -65,16 +65,16 @@ public class CastingMoveAction implements IMoveAction {
 	}
 	
 	private void createParticleAttack(GameObject player, GameObject target) {
-		particleObject = new GameObject(1, 0, new MoveParticleRenderingComponent(), null, null, null);
-		
+		particleObject = new GameObject(1, 0);
+		particleObject.addComponent(new MoveParticleRenderingComponent());
 		particleObject.direction = player.direction;
 		particleObject.setPosition(player.getX(), player.getY());
-		((MoveParticleRenderingComponent)particleObject.getRenderer()).setAngle(target.getX() + (target.direction*target.getWidth()/2), target.getY(), particleObject);
+		particleObject.getComponent(MoveParticleRenderingComponent.class).setAngle(target.getX() + (target.direction*target.getWidth()/2), target.getY(), particleObject);
 		
 		float pad = player.getWidth();
 		if(player.direction == Direction.LEFT)
 			pad = 0;
-		((MoveParticleRenderingComponent)particleObject.getRenderer()).setParticleEffect(1, player.getX()+pad, player.getY()+player.getHeight()/2);
+		particleObject.getComponent(MoveParticleRenderingComponent.class).setParticleEffect(1, player.getX()+pad, player.getY()+player.getHeight()/2);
 		
 		player.getWorld().addObjectToWorld(particleObject);
 	}

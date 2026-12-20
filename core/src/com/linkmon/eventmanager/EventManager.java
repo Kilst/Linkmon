@@ -18,6 +18,10 @@ import com.linkmon.eventmanager.screen.ScreenEvent;
 import com.linkmon.eventmanager.screen.ScreenListener;
 import com.linkmon.eventmanager.view.ViewEvent;
 import com.linkmon.eventmanager.view.ViewListener;
+import com.linkmon.eventmanager.viewmodel.ViewModelEvent;
+import com.linkmon.eventmanager.viewmodel.ViewModelListener;
+import com.linkmon.model.minigames.coinroll.CoinRoll;
+import com.linkmon.view.screens.Shop;
 
 public class EventManager {
 	
@@ -28,6 +32,7 @@ public class EventManager {
 	private List<ControllerListener> controllerListeners;
 	private List<NetworkListener> networkListeners;
 	private List<ModelListener> modelListeners;
+	private List<ViewModelListener> viewModelListeners;
 	
 	private Stack<InputListener> inputListeners;
 	
@@ -39,6 +44,7 @@ public class EventManager {
 		controllerListeners = new ArrayList<ControllerListener>();
 		networkListeners = new ArrayList<NetworkListener>();
 		modelListeners = new ArrayList<ModelListener>();
+		viewModelListeners = new ArrayList<ViewModelListener>();
 		inputListeners = new Stack<InputListener>();
 	}
 	
@@ -146,6 +152,13 @@ public class EventManager {
 				
 			}
 		}
+		
+		else if (event.getClass() == ViewModelEvent.class) {
+			for (ViewModelListener listener : viewModelListeners) {
+				
+				listener.onNotify((ViewModelEvent<?>)event);
+			}
+		}
 	}
 
 	public synchronized void removeNetworkListener(NetworkListener listener) {
@@ -166,5 +179,20 @@ public class EventManager {
 	public synchronized void removeModelListener(ModelListener listener) {
 		// TODO Auto-generated method stub
 		modelListeners.remove(listener);
+	}
+
+	public void removeScreenListener(ScreenListener listener) {
+		// TODO Auto-generated method stub
+		screenListeners.remove(listener);
+	}
+
+	public void addViewModelListener(ViewModelListener listener) {
+		// TODO Auto-generated method stub
+		viewModelListeners.add(listener);
+	}
+	
+	public void removeViewModelListener(ViewModelListener listener) {
+		// TODO Auto-generated method stub
+		viewModelListeners.remove(listener);
 	}
 }

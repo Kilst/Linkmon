@@ -31,12 +31,12 @@ public class ShopController implements ScreenListener {
 		int quantity = 0;
 		
 		for(GameObject itemObject : shop.getItems()) {
-			ItemComponent item = ((ItemComponent)itemObject.getExtraComponents());
+			ItemComponent item = itemObject.getComponent(ItemComponent.class);
 			
 			for(GameObject playerItem : player.getItems()) {
 				Gdx.app.log("PC", "Test Item!  TypeId: " + type + "   ItemTypeId: " + item.getType());
 				if(playerItem.getId() == itemObject.getId()) {
-					quantity = ((ItemComponent)playerItem.getExtraComponents()).getQuantity();
+					quantity = ((ItemComponent)playerItem.getComponent(ItemComponent.class)).getQuantity();
 					break;
 				}
 				else

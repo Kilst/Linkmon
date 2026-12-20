@@ -29,6 +29,8 @@ import com.linkmon.eventmanager.model.ModelEvents;
 import com.linkmon.eventmanager.model.ModelListener;
 import com.linkmon.eventmanager.screen.ScreenEvent;
 import com.linkmon.eventmanager.screen.ScreenEvents;
+import com.linkmon.eventmanager.viewmodel.ViewModelEvent;
+import com.linkmon.eventmanager.viewmodel.ViewModelListener;
 import com.linkmon.helpers.HelpFlags;
 import com.linkmon.helpers.ResourceLoader;
 import com.linkmon.helpers.SmartFontGenerator;
@@ -43,7 +45,7 @@ import com.linkmon.view.screens.widgets.SelectableItemButton;
 import com.linkmon.view.screens.widgets.SelectionTable;
 import com.linkmon.view.screens.widgets.messages.LocalChatMessage;
 
-public class Shop implements Screen, IShop, IPlayerStats, ModelListener {
+public class Shop implements Screen, IShop, IPlayerStats, ViewModelListener {
 	
 	private Table container;
 	private SelectionTable tableItems;
@@ -102,7 +104,7 @@ public class Shop implements Screen, IShop, IPlayerStats, ModelListener {
 		this.playerController = playerController;
 		uiGroup = group;
 		this.eManager = eManager;
-		eManager.addModelListener(this);
+		eManager.addViewModelListener(this);
 		skin = new Skin(Gdx.files.internal("Skins/uiskin.json"));
 		
 		skin2 = new Skin();
@@ -440,12 +442,13 @@ public class Shop implements Screen, IShop, IPlayerStats, ModelListener {
 	}
 
 	@Override
-	public void onNotify(ModelEvent event) {
+	public void onNotify(ViewModelEvent<?> event) {
 		// TODO Auto-generated method stub
 		switch(event.eventId) {
 			case(ModelEvents.UPDATE_GOLD): {
-				money.setText("$"+event.value);
-				playerGold = event.value;
+				money.setText("$"+(int)event.data);
+				playerGold = (int)event.data;
+				Gdx.app.log("Shop Screen", "Update Gold");
 				break;
 			}
 		}

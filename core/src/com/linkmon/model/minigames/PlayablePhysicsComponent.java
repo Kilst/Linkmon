@@ -3,6 +3,7 @@ package com.linkmon.model.minigames;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
+import com.linkmon.model.World;
 import com.linkmon.model.components.CollisionComponent;
 import com.linkmon.model.components.ICollisionComponent;
 import com.linkmon.model.components.PhysicsComponent;
@@ -36,18 +37,6 @@ public class PlayablePhysicsComponent extends PhysicsComponent {
 		
 		gravityEnabled = gravity;
 		frictionEnabled = friction;
-	}
-
-	@Override
-	public void update(GameObject object, List<GameObject> objects) {
-		
-		delta = (System.currentTimeMillis() - lastFrame)/10;		
-		lastFrame = System.currentTimeMillis();
-		
-		applyVelocity(object);
-		applyFriction();
-		applyGravity(object);
-		collisionTest(object, objects);
 	}
 	
 	@Override
@@ -94,6 +83,36 @@ public class PlayablePhysicsComponent extends PhysicsComponent {
 	public void addVeloY(float veloY2) {
 		// TODO Auto-generated method stub
 		veloY += veloY2;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		delta = (System.currentTimeMillis() - lastFrame)/10;		
+		lastFrame = System.currentTimeMillis();
+		
+		applyVelocity(object);
+		applyFriction();
+		applyGravity(object);
+		collisionTest(object, world.getObjects());
+	}
+	
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

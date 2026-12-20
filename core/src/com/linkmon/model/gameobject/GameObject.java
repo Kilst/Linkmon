@@ -1,17 +1,21 @@
 package com.linkmon.model.gameobject;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.linkmon.eventmanager.input.InputListener;
+import com.linkmon.model.GameContext;
+import com.linkmon.model.ILifeCycle;
 import com.linkmon.model.World;
 import com.linkmon.model.battles.MovePhysicsComponent;
+import com.linkmon.model.components.IComponent;
 import com.linkmon.model.components.IExtraComponents;
 import com.linkmon.model.components.IInputComponent;
 import com.linkmon.model.components.IPhysicsComponent;
 import com.linkmon.model.components.IRenderingComponent;
 import com.linkmon.model.linkmon.poop.PoopInputComponent;
 
-public class GameObject {
+public class GameObject implements ILifeCycle {
 	
 	private int id;
 	
@@ -19,11 +23,7 @@ public class GameObject {
 	
 	private World world;
 	
-	private IRenderingComponent renderingComponent;
-	private IInputComponent inputComponent;
-	private IPhysicsComponent physicsComponent;
-	
-	private IExtraComponents extraComponents;
+	private ArrayList<IComponent> components= new ArrayList<IComponent>();
 	
 	private float x;
 	private float y;
@@ -41,66 +41,35 @@ public class GameObject {
 	
 	private String name;
 	
-	public GameObject(int id, int type, IRenderingComponent renderingComponent, IInputComponent inputComponent,
-			IPhysicsComponent physicsComponent, IExtraComponents extraComponents) {
+	public GameObject(int id, int type) {
 		this.id = id;
 		this.type = type;
 		this.x = 0;
 		this.y = 0;
-		
-		this.renderingComponent = renderingComponent;
-		this.inputComponent = inputComponent;
-		this.physicsComponent = physicsComponent;
-		
-		this.extraComponents = extraComponents;
 	}
 	
-	public void update(List<GameObject> objects) {
-		
-//		if(width > 0 && height > 0) {
-//			createAABB();
-//			aabb.update(this);
-//		}
-		updateInput();
-		updatePhysics(objects);
-		updateRendering();
-		updateExtras();
+	public void addComponent(IComponent component) {
+		components.add(component);
 	}
 	
-	public void updateInput() {
-		if(inputComponent != null)
-			inputComponent.update(this);
+	public void update(World world) {
+		updateComponents(world);
 	}
 	
-	public void updatePhysics(List<GameObject> objects) {
-		if(physicsComponent != null) {
-			physicsComponent.update(this, objects);
-			if(aabb != null)
-				aabb.update(this);
+	public <T extends IComponent> T getComponent(Class<T> type) {
+		for(IComponent component : components) {
+			if (type.isInstance(component)) {
+			    return type.cast(component);
+			}
 		}
+		
+		return null;
 	}
 	
-	public void updateRendering() {
-		if(renderingComponent != null)
-			renderingComponent.update(this);
-	}
-	
-	public void updateExtras() {
-		if(extraComponents != null)
-			extraComponents.update(this);
-	}
-	
-	public IRenderingComponent getRenderer() {
-		return renderingComponent;
-	}
-	
-	public void setRenderer(IRenderingComponent renderer) {
-		renderingComponent = renderer;
-	}
-	
-	public IExtraComponents getExtraComponents() {
-		// TODO Auto-generated method stub
-		return extraComponents;
+	private void updateComponents(World world) {
+		for(IComponent component : components) {
+			component.update(this, world);
+		}
 	}
 	
 	public void setPosition(float x, float y) {
@@ -114,6 +83,8 @@ public class GameObject {
 	
 	public void setX(float x) {
 		this.x = x;
+		if(aabb != null)
+			aabb.update(this);
 	}
 	
 	public float getY() {
@@ -122,6 +93,8 @@ public class GameObject {
 	
 	public void setY(float y) {
 		this.y = y;
+		if(aabb != null)
+			aabb.update(this);
 	}
 
 	public int getId() {
@@ -137,11 +110,6 @@ public class GameObject {
 		this.direction = direction;
 	}
 
-	public IPhysicsComponent getPhysicsComponent() {
-		// TODO Auto-generated method stub
-		return physicsComponent;
-	}
-
 	public void addWorld(World world) {
 		// TODO Auto-generated method stub
 		this.world = world;
@@ -150,11 +118,6 @@ public class GameObject {
 	public World getWorld() {
 		// TODO Auto-generated method stub
 		return world;
-	}
-
-	public IInputComponent getInputComponent() {
-		// TODO Auto-generated method stub
-		return inputComponent;
 	}
 
 	public float getWidth() {
@@ -186,11 +149,6 @@ public class GameObject {
 			aabb = new AABB(x, y, width, height);
 	}
 
-	public void addInputComponent(IInputComponent inputComponent) {
-		// TODO Auto-generated method stub
-		this.inputComponent = inputComponent;
-	}
-
 	public String getName() {
 		// TODO Auto-generated method stub
 		return name;
@@ -205,12 +163,7 @@ public class GameObject {
 		// TODO Auto-generated method stub
 		return type;
 	}
-
-	public void setPhysicsComponent(IPhysicsComponent physicsComponent) {
-		// TODO Auto-generated method stub
-		this.physicsComponent = physicsComponent;
-	}
-
+	
 	public float getHalfWidth() {
 		// TODO Auto-generated method stub
 		return halfWidth;
@@ -219,5 +172,32 @@ public class GameObject {
 	public float getHalfHeight() {
 		// TODO Auto-generated method stub
 		return halfHeight;
+	}
+	
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		for(IComponent component : components) {
+			component.onAddToWorld(object, world);
+		}
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		for(IComponent component : components) {
+			component.onRemoveFromWorld(object, world);
+		}
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+	    for (IComponent component : components) {
+	        component.dispose(this);
+	    }
+
+	    components.clear();
+	    world = null;
 	}
 }

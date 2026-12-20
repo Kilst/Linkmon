@@ -21,8 +21,8 @@ public class FeedItemAction implements IItemAction {
 	@Override
 	public CompleteMessage use(GameObject item, GameObject linkmon, World world) {
 		// TODO Auto-generated method stub
-		if(((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().getHungerLevel() < 90) {
-			((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().addHungerLevel(feedAmount);
+		if(linkmon.getComponent(LinkmonExtraComponents.class).getStatus().getHungerLevel() < 90) {
+			linkmon.getComponent(LinkmonExtraComponents.class).getStatus().addHungerLevel(feedAmount);
 			linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.MEAT, linkmon.getX()+(linkmon.getWidth()/2), linkmon.getY()+(linkmon.getHeight()/2)));
 			return new CompleteMessage(true, null, null);
 		}

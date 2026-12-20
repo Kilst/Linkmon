@@ -1,7 +1,6 @@
 package com.linkmon.model.minigames.duckracing;
 
-import java.util.List;
-
+import com.linkmon.model.World;
 import com.linkmon.model.components.IPhysicsComponent;
 import com.linkmon.model.gameobject.GameObject;
 
@@ -28,14 +27,6 @@ public class WavePhysicsComponent implements IPhysicsComponent {
 		pos2++;
 		sineNumUp = (float)(Math.sin(pos2*2*Math.PI/PERIOD2)*(SCALE/8)+(SCALE/8));
 	}
-
-	@Override
-	public void update(GameObject object, List<GameObject> objects) {
-		// TODO Auto-generated method stub
-		updateSidewaysNumber();
-		updateUpwardsNumber();
-		object.setPosition(originX + sineNumSideway, originY + sineNumUp);
-	}
 	
 	public void setOrigin(float x, float y) {
 		originX = x;
@@ -45,7 +36,7 @@ public class WavePhysicsComponent implements IPhysicsComponent {
 	}
 
 	@Override
-	public void move(GameObject object) {
+	public void move(GameObject object, World world) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -58,6 +49,32 @@ public class WavePhysicsComponent implements IPhysicsComponent {
 
 	@Override
 	public void setMoveToX(float x) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		updateSidewaysNumber();
+		updateUpwardsNumber();
+		object.setPosition(originX + sineNumSideway, originY + sineNumUp);
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
 		// TODO Auto-generated method stub
 		
 	}

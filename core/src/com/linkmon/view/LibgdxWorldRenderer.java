@@ -29,8 +29,8 @@ public class LibgdxWorldRenderer {
 			((WorldRenderingComponent)world.getRenderer()).draw(batch, null);
 			// Loop through all the objects in the world
 			for(GameObject object : world.getObjects()) {
-				if(((LibgdxRenderingComponent)object.getRenderer()) != null) // Check the object has a rendering component
-					((LibgdxRenderingComponent)object.getRenderer()).draw(batch, object); // Draw the object
+				if(object.getComponent(LibgdxRenderingComponent.class) != null) // Check the object has a rendering component
+					object.getComponent(LibgdxRenderingComponent.class).draw(batch, object); // Draw the object
 			}
 			// Draw all the particles
 			pLoader.render(batch);

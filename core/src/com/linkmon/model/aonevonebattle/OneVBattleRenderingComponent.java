@@ -135,11 +135,11 @@ public class OneVBattleRenderingComponent extends LibgdxRenderingComponent {
 		super.update(linkmon);
 		
 		if(maxHealth == 0) {
-			maxHealth = ((OneVOneBattleComponent)linkmon.getExtraComponents()).getHealth();
+			maxHealth = linkmon.getComponent(OneVOneBattleComponent.class).getHealth();
 		}
-		health = ((OneVOneBattleComponent)linkmon.getExtraComponents()).getHealth();
+		health = linkmon.getComponent(OneVOneBattleComponent.class).getHealth();
 		
-		energy = ((OneVOneBattleComponent)linkmon.getExtraComponents()).getEnergy();
+		energy = linkmon.getComponent(OneVOneBattleComponent.class).getEnergy();
 		
 		updateNumber();
 		

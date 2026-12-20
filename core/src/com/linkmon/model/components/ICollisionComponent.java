@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.linkmon.model.gameobject.GameObject;
 
-public interface ICollisionComponent {
+public interface ICollisionComponent extends IComponent {
 	
 	public void testCollision(GameObject gameObject, List<GameObject> objects);
 

@@ -26,7 +26,7 @@ public class EnergyPotionItemAction implements IItemAction {
 		try {
 			OneVMove move = new OneVMove(MoveIds.ENERGY_ADD, MoveIds.ENERGY_ADD, healAmount, MoveType.SPECIAL, 0, "Energy+", new ItemMoveAction(), null);
 			move.setItemObject(item);
-			((OneVOneBattleComponent)linkmon.getExtraComponents()).setCurrentMove(move);
+			linkmon.getComponent(OneVOneBattleComponent.class).setCurrentMove(move);
 			return null;
 		} catch(Exception e) {
 			return CompleteMessageFactory.getMessageFromId(CompleteMessageId.ONLY_IN_BATTLE_ERROR);

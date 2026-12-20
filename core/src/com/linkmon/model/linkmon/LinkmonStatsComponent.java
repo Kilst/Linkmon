@@ -1,5 +1,6 @@
 package com.linkmon.model.linkmon;
 
+import com.linkmon.model.World;
 import com.linkmon.model.components.IStatsComponent;
 import com.linkmon.model.gameobject.GameObject;
 
@@ -36,26 +37,6 @@ public class LinkmonStatsComponent implements IStatsComponent {
 		speed = 33;
 		
 		maxHealth = health;
-	}
-
-	@Override
-	public void update(GameObject object) {
-		// TODO Auto-generated method stub
-		if(updated) {
-			this.setHealth(this.getHealth() + this.addedHealth);
-			this.setAttack(this.getAttack() + this.addedAttack);
-			this.setDefense(this.getDefense() + this.addedDefense);
-			this.setSpeed(this.getSpeed() + this.addedSpeed);
-			
-			this.addedHealth = 0;
-			this.addedAttack = 0;
-			this.addedDefense = 0;
-			this.addedSpeed = 0;
-			
-			//object.rankCheck();
-			maxHealth = health;
-			updated = false;
-		}
 	}
 	
 	public int getHealth() {
@@ -150,5 +131,43 @@ public class LinkmonStatsComponent implements IStatsComponent {
 
 	public void setMaxHealth(int maxHealth) {
 		this.maxHealth = maxHealth;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		if(updated) {
+			this.setHealth(this.getHealth() + this.addedHealth);
+			this.setAttack(this.getAttack() + this.addedAttack);
+			this.setDefense(this.getDefense() + this.addedDefense);
+			this.setSpeed(this.getSpeed() + this.addedSpeed);
+			
+			this.addedHealth = 0;
+			this.addedAttack = 0;
+			this.addedDefense = 0;
+			this.addedSpeed = 0;
+			
+			//object.rankCheck();
+			maxHealth = health;
+			updated = false;
+		}
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 }

@@ -26,30 +26,32 @@ public class CoinRoll implements IMiniGame, ModelListener, ScreenListener {
 	
 	private World gameWorld;
 	
-	GameObject linkmon;
+	private GameObject linkmon;
 	
-	ObjectSpawner spawner;
+	private ObjectSpawner spawner;
 	
-	EventManager eManager;
+	private EventManager eManager;
 	
 	public CoinRoll(EventManager eManager) {
 		this.eManager = eManager;
 		gameWorld = new World(eManager, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 		gameWorld.addRenderer(new WorldRenderingComponent(gameWorld, "UI/ringGrabBackground.png", true));
 		
-		worldSetup();
-		
 		eManager.addModelListener(this);
 		eManager.addScreenListener(this);
 	}
 	
 	private void worldSetup() {
-		linkmon = new GameObject(7, ObjectType.LINKMON, new LibgdxRenderingComponent(), new PlayableInputComponent(eManager),
-				new CoinRollLinkmonPhysicsComponent(new CircleCollisionComponent(), false, true), null);
+		linkmon = new GameObject(7, ObjectType.LINKMON);
+		linkmon.setName("Linkmon");
 //		((LibgdxRenderingComponent)linkmon.getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmon.getId()));
-		((LibgdxRenderingComponent)linkmon.getRenderer()).setSprite(linkmon);
-		linkmon.setX(0);
+		linkmon.addComponent(new LibgdxRenderingComponent());
+		linkmon.addComponent(new PlayableInputComponent(eManager));
+		linkmon.addComponent(new CoinRollLinkmonPhysicsComponent(new CircleCollisionComponent(), false, true));
+		linkmon.getComponent(LibgdxRenderingComponent.class).setSprite(linkmon);
+		linkmon.setX((gameWorld.getWidth()/2) - linkmon.getHalfWidth());
 		linkmon.setY(80);
+		Gdx.app.log("CoinRoll", "Built Linkmon: " + linkmon.getName());
 		
 		gameWorld.addObjectToWorld(linkmon);
 		linkmon.direction = Direction.RIGHT;
@@ -64,11 +66,10 @@ public class CoinRoll implements IMiniGame, ModelListener, ScreenListener {
 	}
 	
 	public void update() {
-		
-		if(!gameEnded) {
-			if(gameStarted)
-				spawner.update();
-		}
+		if(gameEnded)
+			dispose();
+		if(gameStarted)
+			spawner.update();
 	}
 
 	@Override
@@ -81,7 +82,7 @@ public class CoinRoll implements IMiniGame, ModelListener, ScreenListener {
 	public void movePlayer(float x, float y) {
 		// TODO Auto-generated method stub
 		if(gameStarted)
-			((PlayablePhysicsComponent)linkmon.getPhysicsComponent()).addVeloX(x);
+			linkmon.getComponent(PlayablePhysicsComponent.class).addVeloX(x);
 	}
 
 	@Override
@@ -89,7 +90,7 @@ public class CoinRoll implements IMiniGame, ModelListener, ScreenListener {
 		// TODO Auto-generated method stub
 		gameWorld.getObjects().clear();
 		worldSetup();
-		gameEnded = false;
+		//gameEnded = false;
 		gameWorld.setUpdating(true);
 	}
 
@@ -98,13 +99,13 @@ public class CoinRoll implements IMiniGame, ModelListener, ScreenListener {
 		// TODO Auto-generated method stub
 		switch(event.eventId) {
 			case(ModelEvents.MINIGAME_WIN): {
-				gameEnded = true;
+				//gameEnded = true;
 				gameStarted = false;
 				gameWorld.setUpdating(false);
 				break;
 			}
 			case(ModelEvents.MINIGAME_LOSE): {
-				gameEnded = true;
+				//gameEnded = true;
 				gameStarted = false;
 				gameWorld.setUpdating(false);
 				break;
@@ -120,8 +121,47 @@ public class CoinRoll implements IMiniGame, ModelListener, ScreenListener {
 				gameStarted = true;
 				break;
 			}
+			case(ScreenEvents.RETURN_TO_MAIN_GAME): {
+				//dispose();
+				gameEnded = true;
+				return false;
+			}
 		}
 		return false;
+	}
+
+	@Override
+	public void dispose() {
+		// TODO Auto-generated method stub
+		eManager.removeModelListener(this);
+		eManager.removeScreenListener(this);
+		
+	    if (spawner != null) {
+	        spawner.dispose();
+	        spawner = null;
+	    }
+
+	    if (gameWorld != null) {
+	        gameWorld.dispose();
+	        gameWorld = null;
+	    }
+
+	    linkmon = null;
+	}
+
+	@Override
+	public void start() {
+		// TODO Auto-generated method stub
+		worldSetup();
+		gameEnded = false;
+		gameWorld.setUpdating(true);
+	}
+
+	@Override
+	public void stop() {
+		// TODO Auto-generated method stub
+		gameEnded = true;
+		gameWorld.setUpdating(false);
 	}
 
 }

@@ -45,7 +45,7 @@ public class TrajectoryMoveAction implements IMoveAction {
 					player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, onHitParticleId, target.getX()+target.getWidth()/2, target.getY()+target.getHeight()/2));
 				
 				// Update energy
-				((OneVOneBattleComponent)player.getExtraComponents()).setEnergy(energy);
+				player.getComponent(OneVOneBattleComponent.class).setEnergy(energy);
 				
 				// Remove object
 				player.getWorld().removeObjectFromWorld(throwObject);
@@ -56,7 +56,7 @@ public class TrajectoryMoveAction implements IMoveAction {
 			
 			else if(timer.checkTimer()) {
 				// apply damage (damage is pre-calculated in OneVBattle.playRound();)
-				((OneVOneBattleComponent)target.getExtraComponents()).updateHealth();
+				target.getComponent(OneVOneBattleComponent.class).updateHealth();
 				// Play damage particles
 				player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.DAMAGED, target.getX()+target.getWidth()/2, target.getY()+target.getHeight()/2));
 				player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.GREEN_STAR, target.getX()+target.getWidth()/2, target.getY()+target.getHeight()/2));
@@ -67,7 +67,7 @@ public class TrajectoryMoveAction implements IMoveAction {
 		
 		if(timer2.checkTimer()) {
 			// Stop updating
-			((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+			player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 			throwObject = null;
 		}
 		
@@ -94,22 +94,23 @@ public class TrajectoryMoveAction implements IMoveAction {
 	}
 	
 	private void createParticleAttack(GameObject player, GameObject target) {
-		throwObject = new GameObject(objectId, 0, new MoveRenderingComponent(), null, new OneVBattlePhysicsComponent(), null);
-		
+		throwObject = new GameObject(objectId, 0);
+		throwObject.addComponent(new MoveRenderingComponent());
+		throwObject.addComponent(new OneVBattlePhysicsComponent());
 		throwObject.direction = player.direction;
 		throwObject.setPosition(player.getX(), player.getY()+1);
 		
 //		((MoveRenderingComponent)throwObject.getRenderer()).setSprite(throwObject);
 		
-//		((OneVBattlePhysicsComponent)throwObject.getPhysicsComponent()).update(throwObject, null);
-		((MoveRenderingComponent)throwObject.getRenderer()).setSprite(throwObject);
-		((OneVBattlePhysicsComponent)throwObject.getPhysicsComponent()).setGravity(useGravity);
-		((OneVBattlePhysicsComponent)throwObject.getPhysicsComponent()).setTarget(target.getX(), target.getY());
+//		throwObject.getComponent(OneVBattlePhysicsComponent.class).update(throwObject, null);
+		throwObject.getComponent(MoveRenderingComponent.class).setSprite(throwObject);
+		throwObject.getComponent(OneVBattlePhysicsComponent.class).setGravity(useGravity);
+		throwObject.getComponent(OneVBattlePhysicsComponent.class).setTarget(target.getX(), target.getY());
 		float distance = target.getX()-throwObject.getX();
 		if(distance < 0)
 			distance += target.getX()+target.getWidth()+throwObject.getWidth();
-		((OneVBattlePhysicsComponent)throwObject.getPhysicsComponent()).applyTrajectory(distance, 270+(45*throwObject.direction));
-		((MoveRenderingComponent)throwObject.getRenderer()).setParticleEffect(((OneVOneBattleComponent)player.getExtraComponents()).getCurrentMove().getParticleId(), throwObject.getX()+throwObject.getWidth()/2, throwObject.getY()+throwObject.getHeight()/2);
+		throwObject.getComponent(OneVBattlePhysicsComponent.class).applyTrajectory(distance, 270+(45*throwObject.direction));
+		throwObject.getComponent(MoveRenderingComponent.class).setParticleEffect(player.getComponent(OneVOneBattleComponent.class).getCurrentMove().getParticleId(), throwObject.getX()+throwObject.getWidth()/2, throwObject.getY()+throwObject.getHeight()/2);
 		
 		player.getWorld().addObjectToWorld(throwObject);
 	}

@@ -56,9 +56,9 @@ public class BeamAttackRenderingComponent extends LibgdxRenderingComponent {
 			
 			effect.setPosition(object.getX(), object.getY());
 			effect.start();
-			effect.getEmitters().first().getAngle().setHigh(-((MovePhysicsComponent)object.getPhysicsComponent()).getAngle() - 45);
-			effect.getEmitters().first().getAngle().setHighMax(-((MovePhysicsComponent)object.getPhysicsComponent()).getAngle() + 45);
-			effect.getEmitters().first().getAngle().setLow(-((MovePhysicsComponent)object.getPhysicsComponent()).getAngle());
+			effect.getEmitters().first().getAngle().setHigh(-(object.getComponent(MovePhysicsComponent.class)).getAngle() - 45);
+			effect.getEmitters().first().getAngle().setHighMax(-(object.getComponent(MovePhysicsComponent.class)).getAngle() + 45);
+			effect.getEmitters().first().getAngle().setLow(-(object.getComponent(MovePhysicsComponent.class)).getAngle());
 		}
 	
 	@Override
@@ -110,7 +110,7 @@ public class BeamAttackRenderingComponent extends LibgdxRenderingComponent {
 		    
 		float distance = (float) Math.sqrt(dx-dy);
 		
-		batch.draw(beam, object.getX()+object.getWidth()/2, object.getY()+(object.getHeight()/2)-beam.getHeight()/2, (beam.getWidth()/2), (beam.getHeight()/2), -distance, beam.getHeight(), 1, 1, -((MovePhysicsComponent)object.getPhysicsComponent()).getAngle());
+		batch.draw(beam, object.getX()+object.getWidth()/2, object.getY()+(object.getHeight()/2)-beam.getHeight()/2, (beam.getWidth()/2), (beam.getHeight()/2), -distance, beam.getHeight(), 1, 1, -(object.getComponent(MovePhysicsComponent.class)).getAngle());
 	}
 
 }

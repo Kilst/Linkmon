@@ -29,7 +29,7 @@ public class LinkmonController implements ScreenListener {
 	// Screen Updates
 	
 	public void getLinkmonAddedStats(ILinkmonAddedStats window) {
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStats();
+		LinkmonStatsComponent stats = (linkmon.getComponent(LinkmonExtraComponents.class)).getStats();
 		window.getAddedStats(
 				stats.getAddedHealth(),
 				stats.getAddedAttack(),
@@ -39,7 +39,7 @@ public class LinkmonController implements ScreenListener {
 	}
 	
 	public void getLinkmonMoves(IMovesScreen window) {
-		LinkmonMoveComponent moves = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getMoves();
+		LinkmonMoveComponent moves = (linkmon.getComponent(LinkmonExtraComponents.class)).getMoves();
 		
 		OneVMove move1 = MoveFactory.getMoveFromId(moves.getMove1());
 		OneVMove move2 = MoveFactory.getMoveFromId(moves.getMove2());
@@ -113,13 +113,13 @@ public class LinkmonController implements ScreenListener {
 	}
 	
 	public void swapMove(int oldMove, int newMove) {
-		LinkmonMoveComponent moves = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getMoves();
+		LinkmonMoveComponent moves = (linkmon.getComponent(LinkmonExtraComponents.class)).getMoves();
 		moves.swapMove(oldMove, newMove);
 	}
 	
 	public void getLinkmonStats(ILinkmonStats window) {
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStats();
-		LinkmonStatusComponent status = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus();
+		LinkmonStatsComponent stats = (linkmon.getComponent(LinkmonExtraComponents.class)).getStats();
+		LinkmonStatusComponent status = (linkmon.getComponent(LinkmonExtraComponents.class)).getStatus();
 		window.getLinkmonStats(
 				linkmon.getId(),
 				stats.getHealth(),

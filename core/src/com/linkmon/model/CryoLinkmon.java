@@ -37,8 +37,8 @@ public class CryoLinkmon {
 	}
 	
 	public CryoLinkmon(GameObject linkmon) {
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStats();
-		LinkmonMoveComponent moves = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getMoves();
+		LinkmonStatsComponent stats = (linkmon.getComponent(LinkmonExtraComponents.class)).getStats();
+		LinkmonMoveComponent moves = (linkmon.getComponent(LinkmonExtraComponents.class)).getMoves();
 		this.id = linkmon.getId();
 		this.health = stats.getHealth();
 		this.attack = stats.getAttack();

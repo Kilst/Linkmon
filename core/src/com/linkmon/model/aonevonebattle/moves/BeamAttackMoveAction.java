@@ -33,21 +33,21 @@ public class BeamAttackMoveAction implements IMoveAction {
 				animComp.setState(new AnimationStateAttack(animComp));
 			
 			// apply damage
-			if(((MoveRenderingComponent)particleObject.getRenderer()).getEffect().isComplete()) {
+			if(particleObject.getComponent(MoveRenderingComponent.class).getEffect().isComplete()) {
 				// apply damage
-				((OneVOneBattleComponent)target.getExtraComponents()).updateHealth();
+				target.getComponent(OneVOneBattleComponent.class).updateHealth();
 
 				// Stop updating
 				running = false;
 				Gdx.app.log("Move", "running = false");
-				((OneVOneBattleComponent)player.getExtraComponents()).setEnergy(energy);
+				player.getComponent(OneVOneBattleComponent.class).setEnergy(energy);
 				player.getWorld().removeObjectFromWorld(particleObject);
 				particleObject = null;
 				timer.start();
 			}
 		}
 		else if(timer.checkTimer())
-			((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+			player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 		
 		return false;
 	}
@@ -72,20 +72,21 @@ public class BeamAttackMoveAction implements IMoveAction {
 	}
 	
 	private void createParticleAttack(GameObject player, GameObject target) {
-		particleObject = new GameObject(1, 0, new MoveRenderingComponent(), null, new OneVBattlePhysicsComponent(), null);
-		
+		particleObject = new GameObject(1, 0);
+		particleObject.addComponent(new MoveRenderingComponent());
+		particleObject.addComponent(new OneVBattlePhysicsComponent());
 		particleObject.direction = player.direction;
 		particleObject.setPosition(player.getX()+player.getHalfWidth()+(player.getHalfWidth()*player.direction), player.getY()+player.getHalfHeight());
-		((OneVBattlePhysicsComponent)particleObject.getPhysicsComponent()).setAngle(target.getX() + (target.direction*target.getWidth()/2), target.getY()+target.getHalfHeight(), particleObject);
+		particleObject.getComponent(OneVBattlePhysicsComponent.class).setAngle(target.getX() + (target.direction*target.getWidth()/2), target.getY()+target.getHalfHeight(), particleObject);
 		
 		float pad = player.getWidth();
 		if(player.direction == Direction.LEFT)
 			pad = 0;
-		((MoveRenderingComponent)particleObject.getRenderer()).setParticleEffect(((OneVOneBattleComponent)player.getExtraComponents()).getCurrentMove().getParticleId(), player.getX()+pad, player.getY()+player.getHalfHeight());
+		particleObject.getComponent(MoveRenderingComponent.class).setParticleEffect(player.getComponent(OneVOneBattleComponent.class).getCurrentMove().getParticleId(), player.getX()+pad, player.getY()+player.getHalfHeight());
 		
-		ParticleEffect eff = ((MoveRenderingComponent)particleObject.getRenderer()).getEffect();
+		ParticleEffect eff = particleObject.getComponent(MoveRenderingComponent.class).getEffect();
 		
-		float angle = ((OneVBattlePhysicsComponent)particleObject.getPhysicsComponent()).getAngle();
+		float angle = particleObject.getComponent(OneVBattlePhysicsComponent.class).getAngle();
 		// Set angles, rotation, life and duration
 				for(ParticleEmitter emitter : eff.getEmitters()) {
 					

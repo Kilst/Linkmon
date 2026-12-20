@@ -11,7 +11,7 @@ public class SpeedComparator implements Comparator<GameObject> {
 	@Override
 	public int compare(GameObject arg0, GameObject arg1) {
 		// TODO Auto-generated method stub
-		return ((BattleExtraComponent)arg0.getExtraComponents()).getStats().getSpeed()-((BattleExtraComponent)arg1.getExtraComponents()).getStats().getSpeed();
+		return arg0.getComponent(BattleExtraComponent.class).getStats().getSpeed()-( arg0.getComponent(BattleExtraComponent.class)).getStats().getSpeed();
 	}
 
 }

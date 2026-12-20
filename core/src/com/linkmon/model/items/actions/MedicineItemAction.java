@@ -15,8 +15,8 @@ public class MedicineItemAction implements IItemAction {
 	@Override
 	public CompleteMessage use(GameObject item, GameObject linkmon, World world) {
 		// TODO Auto-generated method stub
-		if(((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().isSick()) {
-			((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().setSick(false); // Cure linkmon
+		if(linkmon.getComponent(LinkmonExtraComponents.class).getStatus().isSick()) {
+			linkmon.getComponent(LinkmonExtraComponents.class).getStatus().setSick(false); // Cure linkmon
 			linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.STAR, linkmon.getX()+(linkmon.getWidth()/2), linkmon.getY()+(linkmon.getHeight()/2)));
 			return new CompleteMessage(true, null, null); // True = use item
 		}

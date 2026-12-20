@@ -21,8 +21,6 @@ public class WorldController implements ScreenListener {
 	
 	private World world;
 	
-	private Timer objectSpawner;
-	
 	private EventManager eManager;
 	
 	public WorldController(World world, EventManager eManager) {
@@ -38,13 +36,6 @@ public class WorldController implements ScreenListener {
 		
 		if(world.isUpdating() && world != gameWorld)
 			world.update();
-		
-		if(objectSpawner != null &&objectSpawner.checkTimer()) {
-			GameObject object = ObjectFactory.getInstance().getObjectFromId(ObjectId.POOPA_SCOOPA);
-			Random rnd = new Random();
-			object.setY(50+rnd.nextInt((int)(gameWorld.getHeight()-100)));
-			gameWorld.addObjectToWorld(object);
-		}
 	}
 	
 	public World getWorld() {
@@ -56,17 +47,6 @@ public class WorldController implements ScreenListener {
 			world.setLightOn(false);
 		else
 			world.setLightOn(true);
-	}
-	
-	private void startObjectSpawner() {
-		
-		objectSpawner = new Timer(1, true);
-		objectSpawner.start();
-	}
-	
-	private void stopObjectSpawner() {
-		
-		objectSpawner.stop();
 	}
 	
 	private void setBattleWorld() {
@@ -106,7 +86,7 @@ public class WorldController implements ScreenListener {
 				return false;
 			}
 			case(ScreenEvents.DEBUGGING_SPAWNER): {
-				startObjectSpawner();
+				//startObjectSpawner();
 //				if(objectSpawner != null) {
 //					stopObjectSpawner();
 //					objectSpawner = null;

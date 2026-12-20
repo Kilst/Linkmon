@@ -36,7 +36,7 @@ public class ItemMoveAction implements IMoveAction {
 			
 			if(timer.checkTimer() && !timerEnded) {
 				OneVBattlePhysicsComponent m = new OneVBattlePhysicsComponent();
-				move.getObject().setPhysicsComponent(m);
+				move.getObject().addComponent(m);
 				m.dashTo((int)player.getX(), (int)player.getY(), move.getObject(), 20);
 				timerEnded = true;
 			}
@@ -52,19 +52,19 @@ public class ItemMoveAction implements IMoveAction {
 					// Stop updating
 					running = false;
 					// Add Particle effect to player linkmon
-					((OneVBattleRenderingComponent)player.getRenderer()).setParticleEffect(ParticleIds.HEAL, player.getX()+player.getWidth()/2, player.getY());
+					player.getComponent(OneVBattleRenderingComponent.class).setParticleEffect(ParticleIds.HEAL, player.getX()+player.getWidth()/2, player.getY());
 					
 					if(move.getId() == MoveIds.HEAL) {
 						// Apply healing
-						((OneVOneBattleComponent)player.getExtraComponents()).setHealing(move.getDamage());
-						((OneVOneBattleComponent)player.getExtraComponents()).updateHealing();
+						player.getComponent(OneVOneBattleComponent.class).setHealing(move.getDamage());
+						player.getComponent(OneVOneBattleComponent.class).updateHealing();
 					}
 					else if(move.getId() == MoveIds.ENERGY_ADD) {
 						// Apply healing
-						((OneVOneBattleComponent)player.getExtraComponents()).addEnergy(move.getDamage());
+						player.getComponent(OneVOneBattleComponent.class).addEnergy(move.getDamage());
 					}
 					// End turn
-					((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+					player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 				}
 			}
 		}

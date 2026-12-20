@@ -116,7 +116,7 @@ public class LocalBattleController implements ScreenListener {
 			case(ScreenEvents.LOCAL_PLAYER_MOVE) : {
 //				battle.setPlayerMove(event.value);
 //				soloBattle.setPlayerMove(event.value);
-				((OneVOneBattleComponent)oneVBattle.getPlayer().getExtraComponents()).setCurrentMove(event.value);
+				oneVBattle.getPlayer().getComponent(OneVOneBattleComponent.class).setCurrentMove(event.value);
 				break;
 			}
 			case(ScreenEvents.LOCAL_PLAYER_TARGET) : {
@@ -138,7 +138,7 @@ public class LocalBattleController implements ScreenListener {
 				break;
 			}
 			case(ScreenEvents.LOCAL_BATTLE_GET_MOVES) : {
-				OneVOneBattleComponent bc = ((OneVOneBattleComponent)oneVBattle.getPlayer().getExtraComponents());
+				OneVOneBattleComponent bc = oneVBattle.getPlayer().getComponent(OneVOneBattleComponent.class);
 				((ILocalBattle)event.screen).getMoves(bc.getMove1().getName(), bc.getMove1().getDamage(), bc.getMove1().getEnergy(), bc.getMove1().getId(), bc.getMove1().getType(), bc.getMove1().getStatusEffect().toString(),
 						bc.getMove2().getName(), bc.getMove2().getDamage(), bc.getMove2().getEnergy(), bc.getMove2().getId(), bc.getMove2().getType(), bc.getMove2().getStatusEffect().toString(),
 						bc.getMove3().getName(), bc.getMove3().getDamage(), bc.getMove3().getEnergy(), bc.getMove3().getId(), bc.getMove3().getType(), bc.getMove3().getStatusEffect().toString());
@@ -149,7 +149,7 @@ public class LocalBattleController implements ScreenListener {
 	}
 	
 	public void getMoves(ILocalBattle screen) {
-		OneVOneBattleComponent bc = ((OneVOneBattleComponent)oneVBattle.getPlayer().getExtraComponents());
+		OneVOneBattleComponent bc = oneVBattle.getPlayer().getComponent(OneVOneBattleComponent.class);
 		((ILocalBattle)screen).getMoves(bc.getMove1().getName(), bc.getMove1().getDamage(), bc.getMove1().getEnergy(), bc.getMove1().getId(), bc.getMove1().getType(), bc.getMove1().getStatusEffect().toString(),
 				bc.getMove2().getName(), bc.getMove2().getDamage(), bc.getMove2().getEnergy(), bc.getMove2().getId(), bc.getMove2().getType(), bc.getMove2().getStatusEffect().toString(),
 				bc.getMove3().getName(), bc.getMove3().getDamage(), bc.getMove3().getEnergy(), bc.getMove3().getId(), bc.getMove3().getType(), bc.getMove3().getStatusEffect().toString());
@@ -164,7 +164,7 @@ public class LocalBattleController implements ScreenListener {
 	}
 	
 	public boolean setMove(int choice) {
-		return ((OneVOneBattleComponent)oneVBattle.getPlayer().getExtraComponents()).setCurrentMove(choice);
+		return oneVBattle.getPlayer().getComponent(OneVOneBattleComponent.class).setCurrentMove(choice);
 	}
 
 	public World getWorld() {
@@ -182,7 +182,7 @@ public class LocalBattleController implements ScreenListener {
 		GameObject itemRemove = null;
 		for(GameObject item : player.getItems()) {
 			if(item.getId() == id) {
-				((ItemComponent)item.getExtraComponents()).use(item, oneVBattle.getPlayer(), oneVBattle.getWorld());
+				item.getComponent(ItemComponent.class).use(item, oneVBattle.getPlayer(), oneVBattle.getWorld());
 				itemRemove = item;
 //				oneVBattle.setUsingItem(true);
 			}

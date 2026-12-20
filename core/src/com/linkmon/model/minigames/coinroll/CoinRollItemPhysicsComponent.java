@@ -3,6 +3,7 @@ package com.linkmon.model.minigames.coinroll;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
+import com.linkmon.model.World;
 import com.linkmon.model.components.CollisionComponent;
 import com.linkmon.model.components.ICollisionComponent;
 import com.linkmon.model.components.PhysicsComponent;
@@ -31,26 +32,6 @@ public class CoinRollItemPhysicsComponent extends PhysicsComponent {
 		// TODO Auto-generated constructor stub
 		this.collisionComponent = collisionComponent;
 	}
-
-	@Override
-	public void update(GameObject object, List<GameObject> objects) {
-		
-		if(!started) {
-			lastFrame = System.currentTimeMillis();
-			started = true;
-		}
-		
-		delta = (System.currentTimeMillis() - lastFrame)/10;		
-		lastFrame = System.currentTimeMillis();
-		
-		applyGravity();
-		object.setY(object.getY()+(veloY*delta));
-		
-//		collisionTest(object, objects);
-		
-		if(object.getY()+object.getHeight() < -150)
-			object.getWorld().removeObjectFromWorld(object);
-	}
 	
 	private void applyGravity() {
 		if(veloY > maxVeloY)
@@ -74,6 +55,44 @@ public class CoinRollItemPhysicsComponent extends PhysicsComponent {
 		// TODO Auto-generated method stub
 		started = false;
 		veloY = 0;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		if(!started) {
+			lastFrame = System.currentTimeMillis();
+			started = true;
+		}
+		
+		delta = (System.currentTimeMillis() - lastFrame)/10;		
+		lastFrame = System.currentTimeMillis();
+		
+		applyGravity();
+		object.setY(object.getY()+(veloY*delta));
+		
+//		collisionTest(object, objects);
+		
+		if(object.getY()+object.getHeight() < -150)
+			world.removeObjectFromWorld(object);
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

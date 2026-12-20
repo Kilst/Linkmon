@@ -1,5 +1,6 @@
 package com.linkmon.controller;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.Vector2;
@@ -28,7 +29,7 @@ public class LibgdxInputController implements GestureListener {
 	@Override
 	public boolean touchDown(float x, float y, int pointer, int button) {
 		// TODO Auto-generated method stub
-//		Gdx.app.log("InputController", "touchDown");
+		//Gdx.app.log("InputController", "touchDown");
 		Vector3 point = game.viewport.unproject(new Vector3(x,y,0));
 		// Sent to the ParticleController
 		eManager.notify(new InputEvent(InputType.CLICKED, new MyVector2(point.x,point.y)));

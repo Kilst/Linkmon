@@ -91,7 +91,7 @@ public class Player {
 			GameObject item = ObjectFactory.getInstance().getObjectFromId(giftId);
 			addItem(item);
 			giftId = -1;
-			eManager.notify(new MessageEvent(MessageEvents.GENERIC_MESSAGE, MessageType.GAME_MESSAGE, "GIFT",  "Got gift: " + item.getName() + " x" + ((ItemComponent)item.getExtraComponents()).getQuantity()));
+			eManager.notify(new MessageEvent(MessageEvents.GENERIC_MESSAGE, MessageType.GAME_MESSAGE, "GIFT",  "Got gift: " + item.getName() + " x" + (item.getComponent(ItemComponent.class)).getQuantity()));
 		}
 	}
 	
@@ -99,10 +99,8 @@ public class Player {
 		this.eManager = eManager;
 	}
 	
-	public Player(EventManager eManager, int eggChoice, World world) {
+	public Player(EventManager eManager, int eggChoice) {
 		linkmon = ObjectFactory.getInstance().createLinkmon(eggChoice);
-		
-		this.world = world;
 		
 		gold = 15000;
 		
@@ -114,7 +112,7 @@ public class Player {
 		this.eManager = eManager;
 		
 		GameObject item = ObjectFactory.getInstance().getObjectFromId(ObjectId.MEAT);
-		((ItemComponent)item.getExtraComponents()).setQuantity(1);
+		item.getComponent(ItemComponent.class).setQuantity(1);
 		
 		addItem(item);
 		
@@ -148,18 +146,18 @@ public class Player {
 	
 	public void buyItem(GameObject item) {
 		// TODO Auto-generated method stub
-		int price = ((ItemComponent)item.getExtraComponents()).getPrice()*((ItemComponent)item.getExtraComponents()).getQuantity();
+		int price = item.getComponent(ItemComponent.class).getPrice()*(item.getComponent(ItemComponent.class)).getQuantity();
 		if(gold >= price) {
 			addItem(item);
 			removeGold(price);
-			eManager.notify(new MessageEvent(MessageEvents.GENERIC_MESSAGE, MessageType.GAME_MESSAGE, "BUY", "Bought item: " + item.getName() + " x" + ((ItemComponent)item.getExtraComponents()).getQuantity()));
+			eManager.notify(new MessageEvent(MessageEvents.GENERIC_MESSAGE, MessageType.GAME_MESSAGE, "BUY", "Bought item: " + item.getName() + " x" + (item.getComponent(ItemComponent.class)).getQuantity()));
 		}
 	}
 	
 	private void removeItemsFromQueue() {
 		for(GameObject item : itemsRemoveQueue) {
-			((ItemComponent)item.getExtraComponents()).setQuantity(((ItemComponent)item.getExtraComponents()).getQuantity()-1);
-			if(((ItemComponent)item.getExtraComponents()).getQuantity() < 1)
+			(item.getComponent(ItemComponent.class)).setQuantity((item.getComponent(ItemComponent.class)).getQuantity()-1);
+			if(item.getComponent(ItemComponent.class).getQuantity() < 1)
 				items.remove(item);
 		}
 		
@@ -176,11 +174,11 @@ public class Player {
 	}
 	
 	public void addItem(GameObject newItem) {
-		int amount = ((ItemComponent)newItem.getExtraComponents()).getQuantity();
+		int amount = newItem.getComponent(ItemComponent.class).getQuantity();
 		boolean match = false;
 			for(GameObject item : items) {
 				if(item.getId() == newItem.getId()) {
-					((ItemComponent)item.getExtraComponents()).add(amount);
+					item.getComponent(ItemComponent.class).add(amount);
 					match = true;
 				}
 			}
@@ -191,7 +189,7 @@ public class Player {
 	
 	public CompleteMessage useItem(GameObject item) {
 		
-		CompleteMessage message = ((ItemComponent)item.getExtraComponents()).use(item,getLinkmon(), getWorld());
+		CompleteMessage message = (item.getComponent(ItemComponent.class)).use(item,getLinkmon(), getWorld());
 		
 		if(message.completed) {
 			removeItem(item);
@@ -204,13 +202,13 @@ public class Player {
 	public void addGold(int amount) {
 		// TODO Auto-generated method stub
 		gold += amount;
-		linkmon.getWorld().geteManager().notify(new ViewEvent(ViewEvents.UPDATE_GOLD, gold));
+		eManager.notify(new ViewEvent(ViewEvents.UPDATE_GOLD, gold));
 	}
 	
 	private void removeGold(int amount) {
 		// TODO Auto-generated method stub
 		gold -= amount;
-		linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.UPDATE_GOLD, gold));
+		eManager.notify(new ModelEvent<>(ModelEvents.UPDATE_GOLD, gold));
 	}
 
 	public int getGold() {
@@ -257,7 +255,7 @@ public class Player {
 		// Create items from saved int array
 		for(int i = 0; i < savedItems.length; i++) {
 			GameObject item = ObjectFactory.getInstance().getObjectFromId(savedItems[i][0]);
-			((ItemComponent)item.getExtraComponents()).setQuantity(savedItems[i][1]);
+			item.getComponent(ItemComponent.class).setQuantity(savedItems[i][1]);
 			items.add(item);
 		}
 	}
@@ -296,7 +294,7 @@ public class Player {
 
 	public void receiveRewards(int[] rewards) {
 		// TODO Auto-generated method stub
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStats();
+		LinkmonStatsComponent stats = linkmon.getComponent(LinkmonExtraComponents.class).getStats();
 		stats.setHealth(stats.getHealth()+rewards[0]);
 		stats.setAttack(stats.getAttack()+rewards[1]);
 		stats.setDefense(stats.getDefense()+rewards[2]);
@@ -315,7 +313,7 @@ public class Player {
 	public void cryoCurrentLinkmon(int slot) {
 		// TODO Auto-generated method stub
 		if(linkmon != null) {
-			LinkmonStatusComponent status = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus();
+			LinkmonStatusComponent status = linkmon.getComponent(LinkmonExtraComponents.class).getStatus();
 			if(!status.isDead()) {
 				cryoLinkmons[slot] = new CryoLinkmon(linkmon);
 //				eManager.notify(new MessageEvent(MessageEvents.GENERIC_MESSAGE, MessageType.GAME_MESSAGE, "Cryogenics", "Saved current Linkmon"));

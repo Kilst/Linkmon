@@ -58,7 +58,7 @@ public class OneVMove implements IMove {
 	public void update(GameObject object) {
 		
 		if(linkmonAnim == null) {
-			linkmonAnim = (LinkmonAnimationComponent) ((LibgdxRenderingComponent)object.getRenderer()).getAnimationComponent();
+			linkmonAnim = (LinkmonAnimationComponent) object.getComponent(LibgdxRenderingComponent.class).getAnimationComponent();
 		}
 		
 		action.doAction(object, target, energy, linkmonAnim, this);

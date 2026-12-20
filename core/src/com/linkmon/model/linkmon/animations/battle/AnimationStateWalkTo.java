@@ -34,34 +34,35 @@ public class AnimationStateWalkTo extends BaseAnimationState {
 	@Override
 	public void update(IAnimationComponent animationComp, GameObject object) {
 		// TODO Auto-generated method stub
-		
+		BattleExtraComponent battleComponent = object.getComponent(BattleExtraComponent.class);
+		MoveParticleRenderingComponent movePComponent = object.getComponent(MoveParticleRenderingComponent.class);
 		// Update energy once we start walking home
 		if(returningHome)
-			((BattleExtraComponent)object.getExtraComponents()).updateEnergy(((BattleExtraComponent)object.getExtraComponents()).getBattleLinkmon().getEnergy());
+			battleComponent.updateEnergy(battleComponent.getBattleLinkmon().getEnergy());
 		
 		// If we get to our target position, create attack and addToWorld
-		if(!returningHome && (object.getX() == moveToX && object.getY() == moveToY) || ((BattleExtraComponent)object.getExtraComponents()).getStatus().isDefending()){
-			BattleExtraComponent component = ((BattleExtraComponent)object.getExtraComponents());
+		if(!returningHome && (object.getX() == moveToX && object.getY() == moveToY) || battleComponent.getStatus().isDefending()){
 			// If attacking
-			if(component.getStatus().isAttacking()) {
+			if(battleComponent.getStatus().isAttacking()) {
 				// Attack animation
 				animationComp.setState(new AnimationStateAttack(animationComp));
 				// Create new move gameobject
-				GameObject move = new GameObject(ObjectId.ATTACK_BEAM, ObjectType.MOVE, new MoveParticleRenderingComponent(), null, new MovePhysicsComponent(), null);
-				
+				GameObject move = new GameObject(ObjectId.ATTACK_BEAM, ObjectType.MOVE);
+				move.addComponent(new MoveParticleRenderingComponent());
+				move.addComponent(new MovePhysicsComponent());
 				move.setPosition(object.getX() + object.getWidth()/2, object.getY() + object.getHeight()/2);
 				
 				// Get angle and distance from position, to enemy position
-				((MoveParticleRenderingComponent)move.getRenderer()).setAngle(component.getTarget().getX()+(component.getTarget().getWidth()/2), component.getTarget().getY()+(component.getTarget().getHeight()/2), move);
+				movePComponent.setAngle(battleComponent.getTarget().getX()+(battleComponent.getTarget().getWidth()/2), battleComponent.getTarget().getY()+(battleComponent.getTarget().getHeight()/2), move);
 				// Create particle effect
-				((MoveParticleRenderingComponent)move.getRenderer()).setParticleEffect(component.getCurrentMove().getType(), object.getX()+(object.getWidth()/2), object.getY()+(object.getHeight()/2));
+				movePComponent.setParticleEffect(battleComponent.getCurrentMove().getType(), object.getX()+(object.getWidth()/2), object.getY()+(object.getHeight()/2));
 				// Add to World
 				object.getWorld().addObjectToWorld(move);
 			}
 			// Check and create new casting, defending or idle animations
-			else if(component.getStatus().isCasting())
+			else if(battleComponent.getStatus().isCasting())
 				animationComp.setState(new AnimationStateCast(animationComp));
-			else if(component.getStatus().isDefending())
+			else if(battleComponent.getStatus().isDefending())
 				animationComp.setState(new AnimationStateDefend(animationComp));
 			else
 				animationComp.setState(new AnimationStateIdle(animationComp));
@@ -72,10 +73,10 @@ public class AnimationStateWalkTo extends BaseAnimationState {
 			 // Idle
 			animationComp.setState(new AnimationStateIdle(animationComp));
 			 // Turn ended
-			((BattleExtraComponent)object.getExtraComponents()).setPlayingTurn(false);
+			battleComponent.setPlayingTurn(false);
 			// Update Health (poison only)
-			((BattleExtraComponent)object.getExtraComponents()).getBattle().updatePoison(((BattleExtraComponent)object.getExtraComponents()));
-			((BattleExtraComponent)object.getExtraComponents()).updatePoisonDamage();
+			battleComponent.getBattle().updatePoison(battleComponent);
+			battleComponent.updatePoisonDamage();
 			// Reset direction since we are facing the opposite way now
 			object.direction = object.direction*-1;
 		}

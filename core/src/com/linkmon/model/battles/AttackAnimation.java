@@ -5,6 +5,7 @@ import com.linkmon.model.MyVector2;
 import com.linkmon.model.gameobject.GameObject;
 import com.linkmon.model.libgdx.LibgdxRenderingComponent;
 import com.linkmon.model.libgdx.LinkmonAnimationComponent;
+import com.linkmon.model.linkmon.LinkmonPhysicsComponent;
 import com.linkmon.model.linkmon.animations.AnimationStateIdle;
 import com.linkmon.model.linkmon.animations.AnimationStateWalk;
 import com.linkmon.model.linkmon.animations.AnimationStateWave;
@@ -50,12 +51,12 @@ public class AttackAnimation {
 		
 		startPos = new MyVector2(linkmon.getX(), linkmon.getY());
 		
-		this.linkmon.getPhysicsComponent().setMoveTo(linkmon.getX()+linkmonMoveBy.x, linkmon.getY()+linkmonMoveBy.y);
+		this.linkmon.getComponent(LinkmonPhysicsComponent.class).setMoveTo(linkmon.getX()+linkmonMoveBy.x, linkmon.getY()+linkmonMoveBy.y);
 		linkmon.isMoving = true;
 		
 		time = System.currentTimeMillis();
 		
-		LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) ((LibgdxRenderingComponent)this.linkmon.getRenderer()).getAnimationComponent();
+		LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) this.linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent();
 		linkmonAnim.setState(new AnimationStateWalkTo(linkmonAnim, linkmon.getX()+linkmonMoveBy.x, linkmon.getY()+linkmonMoveBy.y, false));
 		
 		
@@ -65,7 +66,7 @@ public class AttackAnimation {
 		// TODO Auto-generated method stub
 		
 		if(isPlaying && walkToIsFinished) {
-			LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) ((LibgdxRenderingComponent)this.linkmon.getRenderer()).getAnimationComponent();
+			LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) this.linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent();
 			linkmonAnim.setState(new AnimationStateAttack(linkmonAnim));
 		}
 		if(isPlaying && castIsFinished) {

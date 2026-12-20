@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.linkmon.ViewModel.ViewModelService;
 import com.linkmon.controller.ControllerService;
 import com.linkmon.controller.MiniGameController;
 import com.linkmon.controller.SettingsController;
@@ -70,6 +71,8 @@ public class GameClass extends Game implements ApplicationListener, ScreenListen
 	
 	SoundController sound;
 	SettingsController settings;
+	
+	private ViewModelService viewModelService;
 	
 	public GameClass() {
 		super();
@@ -174,6 +177,7 @@ public class GameClass extends Game implements ApplicationListener, ScreenListen
 		
 		service = new ControllerService(this, uiRenderer.ui, eManager, sound, settings);
 		worldRenderer = new LibgdxWorldRenderer(service.getWorldController().getWorld());
+		viewModelService = new ViewModelService(eManager);
 		
 		uiRenderer.addParticleLoader(service.getParticleController().getUILoader());
 		worldRenderer.addParticleLoader(service.getParticleController().getWorldLoader());
@@ -214,7 +218,7 @@ public class GameClass extends Game implements ApplicationListener, ScreenListen
 					worldRenderer.render(batch);
 			batch.end();
 			
-//			Gdx.app.log("Game", "Render calls: " + batch.renderCalls);
+			//Gdx.app.log("Game", "Render calls: " + batch.renderCalls);
 			
 			GLProfiler.enable(); //Enable Profiling
 			int binds = GLProfiler.textureBindings; // The amount of times a texture binding has happened since the last reset.

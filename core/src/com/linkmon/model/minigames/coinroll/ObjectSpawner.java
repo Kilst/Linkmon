@@ -11,8 +11,9 @@ import com.linkmon.model.gameobject.GameObject;
 import com.linkmon.model.gameobject.ObjectFactory;
 import com.linkmon.model.gameobject.ObjectId;
 import com.linkmon.model.libgdx.LibgdxRenderingComponent;
+import com.linkmon.model.minigames.IMiniGameLifeCycle;
 
-public class ObjectSpawner {
+public class ObjectSpawner implements IMiniGameLifeCycle {
 	
 	private World gameWorld;
 	
@@ -31,35 +32,16 @@ public class ObjectSpawner {
 		fireballPool = new ArrayList<GameObject>();
 		
 		// Pre-build some fireballs on mini-game load
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
-		
-		
+		for(int i = 0; i < 10; i++) {
+			fireballPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.FIREBALL));
+		}
+
 		ringPool = new ArrayList<GameObject>();
 		
 		// Pre-build some rings on mini-game load
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
-		ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
+		for(int i = 0; i < 10; i++) {
+			ringPool.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.RING));
+		}
 	}
 	
 	public void update() {
@@ -86,7 +68,7 @@ public class ObjectSpawner {
 				if(!gameWorld.getObjects().contains(gameObject)) {
 					// Object found that is not in the world
 					object = gameObject;
-					((CoinRollItemPhysicsComponent)object.getPhysicsComponent()).reset(); // Reset position and velocity
+					object.getComponent(CoinRollItemPhysicsComponent.class).reset(); // Reset position and velocity
 					newFireball = false;
 					break;
 				}
@@ -108,7 +90,7 @@ public class ObjectSpawner {
 			for(GameObject gameObject : ringPool) {
 				if(!gameWorld.getObjects().contains(gameObject)) {
 					object = gameObject;
-					((CoinRollItemPhysicsComponent)object.getPhysicsComponent()).reset();
+					object.getComponent(CoinRollItemPhysicsComponent.class).reset();
 					newRing = false;
 					break;
 				}
@@ -144,7 +126,7 @@ public class ObjectSpawner {
 			for(GameObject gameObject : fireballPool) {
 				if(!gameWorld.getObjects().contains(gameObject)) {
 					object = gameObject;
-					((CoinRollItemPhysicsComponent)object.getPhysicsComponent()).reset();
+					object.getComponent(CoinRollItemPhysicsComponent.class).reset();
 					newFireball = false;
 					break;
 				}
@@ -166,6 +148,51 @@ public class ObjectSpawner {
 			y += object.getHeight()*2;
 			gameWorld.addObjectToWorld(object);
 		}
+	}
+
+	@Override
+	public void dispose() {
+		// TODO Auto-generated method stub
+		if (fireballPool != null) {
+	        for (GameObject object : fireballPool) {
+	            object.dispose(object);
+	        }
+
+	        fireballPool.clear();
+	        fireballPool = null;
+	    }
+
+	    if (ringPool != null) {
+	        for (GameObject object : ringPool) {
+	            object.dispose(object);
+	        }
+
+	        ringPool.clear();
+	        ringPool = null;
+	    }
+
+	    if (spawnTimer != null) {
+	        spawnTimer.stop();
+	        spawnTimer = null;
+	    }
+	}
+
+	@Override
+	public void start() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void stop() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void restart() {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

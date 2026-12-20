@@ -3,14 +3,14 @@ package com.linkmon.controller;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.linkmon.eventmanager.EventManager;
 import com.linkmon.game.GameClass;
-import com.linkmon.model.MService;
+import com.linkmon.model.GameContext;
 import com.linkmon.model.World;
 import com.linkmon.model.gameobject.LibgdxObjectFactory;
 import com.linkmon.model.gameobject.ObjectFactory;
 
 public class ControllerService {
 	
-	private MService mService;
+	private GameContext mService;
 	private LibgdxScreenController screenController;
 	
 	private PlayerController playerController;
@@ -38,7 +38,7 @@ public class ControllerService {
 		
 		this.settingsController = settings;
 		
-		mService = new MService(eManager);
+		mService = new GameContext(eManager);
 		playerController = new PlayerController(mService.getPlayer());
 		linkmonController = new LinkmonController(mService.getPlayer().getLinkmon());
 		shopController = new ShopController(mService.getShop(), mService.getPlayer());

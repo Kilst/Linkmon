@@ -32,62 +32,74 @@ public class SoloBattle implements IBattle {
 
 		linkmons = new GameObject[6];
 		
-		linkmons[0] = new GameObject(0, ObjectType.LINKMON, new BattleLinkmonRenderingComponent(), null,
-				new BattlePhysicsComponent(), new BattleExtraComponent(opp1, false, this));
-		linkmons[0].addInputComponent(new LinkmonInputComponent(eManager, linkmons[0], new InputActionTarget()));
-		((LibgdxRenderingComponent)linkmons[0].getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmons[0].getId()));
+		linkmons[0] = new GameObject(0, ObjectType.LINKMON);
+		linkmons[0].addComponent(new BattleLinkmonRenderingComponent());
+		linkmons[0].addComponent(new BattlePhysicsComponent());
+		linkmons[0].addComponent(new BattleExtraComponent(opp1, false, this));
+		linkmons[0].addComponent(new LinkmonInputComponent(eManager, linkmons[0], new InputActionTarget()));
+		linkmons[0].getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(linkmons[0].getId()));
 		linkmons[0].setX(50);
 		linkmons[0].setY(400);
 		linkmons[0].direction = Direction.RIGHT;
-		((BattleExtraComponent)linkmons[0].getExtraComponents()).setOwner("opponent");
-		((BattleExtraComponent)linkmons[0].getExtraComponents()).setLinkmon(linkmons[0]);
+		linkmons[0].getComponent(BattleExtraComponent.class).setOwner("opponent");
+		linkmons[0].getComponent(BattleExtraComponent.class).setLinkmon(linkmons[0]);
 		
-		linkmons[1] = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON, new BattleLinkmonRenderingComponent(), null,
-				new BattlePhysicsComponent(), new BattleExtraComponent(opp2, false, this));
-		((LibgdxRenderingComponent)linkmons[1].getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmons[1].getId()));
-		linkmons[1].addInputComponent(new LinkmonInputComponent(eManager, linkmons[1], new InputActionTarget()));
+		linkmons[1] = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON);
+		linkmons[1].addComponent(new BattleLinkmonRenderingComponent());
+		linkmons[1].addComponent(new BattlePhysicsComponent());
+		linkmons[1].addComponent(new BattleExtraComponent(opp2, false, this));
+		linkmons[1].getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(linkmons[1].getId()));
+		linkmons[1].addComponent(new LinkmonInputComponent(eManager, linkmons[1], new InputActionTarget()));
 		linkmons[1].setX(200);
 		linkmons[1].setY(300);
 		linkmons[1].direction = Direction.RIGHT;
-		((BattleExtraComponent)linkmons[1].getExtraComponents()).setOwner("opponent");
-		((BattleExtraComponent)linkmons[1].getExtraComponents()).setLinkmon(linkmons[1]);
+		linkmons[0].getComponent(BattleExtraComponent.class).setOwner("opponent");
+		linkmons[0].getComponent(BattleExtraComponent.class).setLinkmon(linkmons[1]);
 		
-		linkmons[2] = new GameObject(0, ObjectType.LINKMON, new BattleLinkmonRenderingComponent(), null,
-				new BattlePhysicsComponent(), new BattleExtraComponent(opp3, false, this));
-		linkmons[2].addInputComponent(new LinkmonInputComponent(eManager, linkmons[2], new InputActionTarget()));
-		((LibgdxRenderingComponent)linkmons[2].getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmons[2].getId()));
+		linkmons[2] = new GameObject(0, ObjectType.LINKMON);
+		linkmons[2].addComponent(new BattleLinkmonRenderingComponent());
+		linkmons[2].addComponent(new BattlePhysicsComponent());
+		linkmons[2].addComponent(new BattleExtraComponent(opp3, false, this));
+		linkmons[2].addComponent(new LinkmonInputComponent(eManager, linkmons[2], new InputActionTarget()));
+		linkmons[2].getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(linkmons[2].getId()));
 		linkmons[2].setX(50);
 		linkmons[2].setY(200);
 		linkmons[2].direction = Direction.RIGHT;
-		((BattleExtraComponent)linkmons[2].getExtraComponents()).setOwner("opponent");
-		((BattleExtraComponent)linkmons[2].getExtraComponents()).setLinkmon(linkmons[2]);
+		linkmons[2].getComponent(BattleExtraComponent.class).setOwner("opponent");
+		linkmons[2].getComponent(BattleExtraComponent.class).setLinkmon(linkmons[2]);
 		
-		linkmons[3] = new GameObject(0, ObjectType.LINKMON, new BattleLinkmonRenderingComponent(), null,
-				new BattlePhysicsComponent(), new BattleExtraComponent(p1, false, this));
-		linkmons[3].addInputComponent(new LinkmonInputComponent(eManager, linkmons[3], new InputActionTarget()));
-		((LibgdxRenderingComponent)linkmons[3].getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmons[3].getId()));
+		linkmons[3] = new GameObject(0, ObjectType.LINKMON);
+		linkmons[3].addComponent(new BattleLinkmonRenderingComponent());
+		linkmons[3].addComponent(new BattlePhysicsComponent());
+		linkmons[3].addComponent(new BattleExtraComponent(p1, false, this));
+		linkmons[3].addComponent(new LinkmonInputComponent(eManager, linkmons[3], new InputActionTarget()));
+		linkmons[3].getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(linkmons[3].getId()));
 		linkmons[3].setX(150+800);
 		linkmons[3].setY(400);
-		((BattleExtraComponent)linkmons[3].getExtraComponents()).setOwner("player");
-		((BattleExtraComponent)linkmons[3].getExtraComponents()).setLinkmon(linkmons[3]);
+		linkmons[3].getComponent(BattleExtraComponent.class).setOwner("player");
+		linkmons[3].getComponent(BattleExtraComponent.class).setLinkmon(linkmons[3]);
 		
-		linkmons[4] = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON, new BattleLinkmonRenderingComponent(), null,
-				new BattlePhysicsComponent(), new BattleExtraComponent(p2, true, this));
-		linkmons[4].addInputComponent(new LinkmonInputComponent(eManager, linkmons[4], new InputActionTarget()));
-		((LibgdxRenderingComponent)linkmons[4].getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmons[4].getId()));
+		linkmons[4] = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON);
+		linkmons[4].addComponent(new BattleLinkmonRenderingComponent());
+		linkmons[4].addComponent(new BattlePhysicsComponent());
+		linkmons[4].addComponent(new BattleExtraComponent(p2, false, this));
+		linkmons[4].addComponent(new LinkmonInputComponent(eManager, linkmons[4], new InputActionTarget()));
+		linkmons[4].getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(linkmons[4].getId()));
 		linkmons[4].setX(50+800);
 		linkmons[4].setY(300);
-		((BattleExtraComponent)linkmons[4].getExtraComponents()).setOwner("player");
-		((BattleExtraComponent)linkmons[4].getExtraComponents()).setLinkmon(linkmons[4]);
+		linkmons[4].getComponent(BattleExtraComponent.class).setOwner("player");
+		linkmons[4].getComponent(BattleExtraComponent.class).setLinkmon(linkmons[4]);
 		
-		linkmons[5] = new GameObject(0, ObjectType.LINKMON, new BattleLinkmonRenderingComponent(), null,
-				new BattlePhysicsComponent(), new BattleExtraComponent(p3, false, this));
-		linkmons[5].addInputComponent(new LinkmonInputComponent(eManager, linkmons[5], new InputActionTarget()));
-		((LibgdxRenderingComponent)linkmons[5].getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmons[5].getId()));
+		linkmons[5] = new GameObject(0, ObjectType.LINKMON);
+		linkmons[5].addComponent(new BattleLinkmonRenderingComponent());
+		linkmons[5].addComponent(new BattlePhysicsComponent());
+		linkmons[5].addComponent(new BattleExtraComponent(p3, false, this));
+		linkmons[5].addComponent(new LinkmonInputComponent(eManager, linkmons[5], new InputActionTarget()));
+		linkmons[5].getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(linkmons[5].getId()));
 		linkmons[5].setX(150+800);
 		linkmons[5].setY(200);
-		((BattleExtraComponent)linkmons[5].getExtraComponents()).setOwner("player");
-		((BattleExtraComponent)linkmons[5].getExtraComponents()).setLinkmon(linkmons[5]);
+		linkmons[5].getComponent(BattleExtraComponent.class).setOwner("player");
+		linkmons[5].getComponent(BattleExtraComponent.class).setLinkmon(linkmons[5]);
 		
 		
 		
@@ -165,7 +177,7 @@ public class SoloBattle implements IBattle {
 	@Override
 	public int calculateDamage(BattleExtraComponent battleComponent) {
 		// TODO Auto-generated method stub
-		return DamageFormula.damage(1, battleComponent.getStats().getAttack(), ((BattleExtraComponent)battleComponent.getTarget().getExtraComponents()).getStats().getDefense(), battleComponent.getCurrentMove().getDamage(), ((BattleExtraComponent)battleComponent.getTarget().getExtraComponents()).isDefending());
+		return DamageFormula.damage(1, battleComponent.getStats().getAttack(), battleComponent.getTarget().getComponent(BattleExtraComponent.class).getStats().getDefense(), battleComponent.getCurrentMove().getDamage(), (battleComponent.getTarget().getComponent(BattleExtraComponent.class)).isDefending());
 	}
 
 	@Override
@@ -180,9 +192,9 @@ public class SoloBattle implements IBattle {
 				linkmon.setOpponentTargetId(playerTarget);
 				Gdx.app.log("SoloBattle", "Player");
 				
-				if(((BattleExtraComponent)linkmons[playerTarget].getExtraComponents()).isDead()) {
+				if((linkmons[playerTarget].getComponent(BattleExtraComponent.class)).isDead()) {
 					int target = (int) Math.floor(Math.random()*3+targetAdd);
-					while(((BattleExtraComponent)linkmons[target].getExtraComponents()).isDead())
+					while((linkmons[target].getComponent(BattleExtraComponent.class)).isDead())
 						target = (int) Math.floor(Math.random()*3+targetAdd);
 					
 					linkmon.setTarget(battleLinkmons[target]);
@@ -227,10 +239,10 @@ public class SoloBattle implements IBattle {
 	public void setPlayerTarget(int target) {
 		// TODO Auto-generated method stub
 		if(linkmons[playerTarget] != null)
-			((BattleLinkmonRenderingComponent)linkmons[playerTarget].getRenderer()).setTargeted(false);
+			linkmons[playerTarget].getComponent(BattleLinkmonRenderingComponent.class).setTargeted(false);
 		
 		playerTarget = target;
-		((BattleLinkmonRenderingComponent)linkmons[playerTarget].getRenderer()).setTargeted(true);
+		linkmons[playerTarget].getComponent(BattleLinkmonRenderingComponent.class).setTargeted(true);
 	}
 
 	@Override

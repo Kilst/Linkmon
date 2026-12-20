@@ -12,8 +12,8 @@ public class ReviveItemAction implements IItemAction {
 	@Override
 	public CompleteMessage use(GameObject item, GameObject linkmon, World world) {
 		// TODO Auto-generated method stub
-		if(((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().isDead()) {
-			((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().setDead(false);
+		if(linkmon.getComponent(LinkmonExtraComponents.class).getStatus().isDead()) {
+			linkmon.getComponent(LinkmonExtraComponents.class).getStatus().setDead(false);
 			return new CompleteMessage(true, null, null);
 		}
 		else

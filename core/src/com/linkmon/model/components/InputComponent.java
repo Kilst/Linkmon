@@ -1,9 +1,9 @@
 package com.linkmon.model.components;
 
-import com.badlogic.gdx.Gdx;
 import com.linkmon.eventmanager.EventManager;
 import com.linkmon.eventmanager.input.InputEvent;
 import com.linkmon.model.MyVector2;
+import com.linkmon.model.World;
 import com.linkmon.model.gameobject.GameObject;
 
 public class InputComponent implements IInputComponent {
@@ -17,10 +17,10 @@ public class InputComponent implements IInputComponent {
 	
 	protected EventManager eManager;
 	
-	GameObject object;
+	private GameObject object;
 	
 	public InputComponent(EventManager eManager, GameObject object) {
-		eManager.addInputListener(this);
+		
 		this.object = object;
 		
 		this.eManager = eManager;
@@ -32,9 +32,6 @@ public class InputComponent implements IInputComponent {
 		switch(event.eventId) {
 			case(InputType.CLICKED) : {
 				if(object.getAabb().contains(event.getPosition())) {
-//					Gdx.app.log("InputComponent", "clicked!");
-//					clicked = true;
-//					updated = true;
 					return true;
 				}
 			}
@@ -53,6 +50,35 @@ public class InputComponent implements IInputComponent {
 
 	public boolean isDragged() {
 		return dragged;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		updated = false;
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		eManager.addInputListener(this);
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		eManager.removeInputListener(this);
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		if (eManager != null) {
+	        eManager.removeInputListener(this);
+	        eManager = null;
+	    }
+	
+		this.object = null;
 	}
 
 }

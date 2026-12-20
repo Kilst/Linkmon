@@ -74,7 +74,7 @@ public class BattleManager {
 		
 		// Set all animations to Idle, and add gameObject to a new list
 		for(int i = 0; i < battleWorld.getObjects().size(); i++) {
-			((LinkmonAnimationComponent) ((LibgdxRenderingComponent)linkmons[i].getRenderer()).getAnimationComponent()).setState(new AnimationStateIdle(((LinkmonAnimationComponent) ((LibgdxRenderingComponent)linkmons[i].getRenderer()).getAnimationComponent())));
+			((LinkmonAnimationComponent) linkmons[i].getComponent(LibgdxRenderingComponent.class).getAnimationComponent()).setState(new AnimationStateIdle(((LinkmonAnimationComponent) linkmons[i].getComponent(LibgdxRenderingComponent.class).getAnimationComponent())));
 			linkmonsSorted.add(linkmons[i]);
 		}
 		
@@ -98,15 +98,15 @@ public class BattleManager {
 			
 			Gdx.app.log("LocalBattle", "TURN: " + turnCounter);
 			
-			((BattleExtraComponent)currentLinkmon.getExtraComponents()).playTurn();
+			currentLinkmon.getComponent(BattleExtraComponent.class).playTurn();
 		}
 	}
 	
 	private void checkWin() {
 		// You win
-		if(((BattleExtraComponent)linkmons[0].getExtraComponents()).isDead() &&
-				((BattleExtraComponent)linkmons[1].getExtraComponents()).isDead() &&
-				((BattleExtraComponent)linkmons[2].getExtraComponents()).isDead()) {
+		if(linkmons[0].getComponent(BattleExtraComponent.class).isDead() &&
+				linkmons[1].getComponent(BattleExtraComponent.class).isDead() &&
+				linkmons[2].getComponent(BattleExtraComponent.class).isDead()) {
 			turnCounter = 0;
 			playRound = false;
 			battleEnded = true;
@@ -115,9 +115,9 @@ public class BattleManager {
 		}
 		
 		// You lose
-		else if(((BattleExtraComponent)linkmons[3].getExtraComponents()).isDead() &&
-				((BattleExtraComponent)linkmons[4].getExtraComponents()).isDead() &&
-				((BattleExtraComponent)linkmons[5].getExtraComponents()).isDead()) {
+		else if(linkmons[0].getComponent(BattleExtraComponent.class).isDead() &&
+				linkmons[1].getComponent(BattleExtraComponent.class).isDead() &&
+				linkmons[3].getComponent(BattleExtraComponent.class).isDead()) {
 			turnCounter = 0;
 			playRound = false;
 			battleEnded = true;
@@ -127,7 +127,7 @@ public class BattleManager {
 	}
 	
 	private void battleChecks() {
-		if(currentLinkmon != null && !((BattleExtraComponent)currentLinkmon.getExtraComponents()).isPlayingTurn() && playRound) {
+		if(currentLinkmon != null && !currentLinkmon.getComponent(BattleExtraComponent.class).isPlayingTurn() && playRound) {
 			eManager.notify(new ModelEvent(ModelEvents.LOCAL_BATTLE_TURN_ENDED));
 				checkWin();
 				
@@ -138,7 +138,7 @@ public class BattleManager {
 				else {
 					turnCounter++;
 					currentLinkmon = linkmonsSorted.get(turnCounter);
-					((BattleExtraComponent)currentLinkmon.getExtraComponents()).setPlayingTurn(true);
+					currentLinkmon.getComponent(BattleExtraComponent.class).setPlayingTurn(true);
 					playTurn();
 				}
 		}

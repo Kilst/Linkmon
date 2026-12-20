@@ -1,6 +1,7 @@
 package com.linkmon.model.aonevonebattle.moves;
 
 import com.linkmon.eventmanager.model.ModelEvent;
+import com.linkmon.model.GameContext;
 import com.linkmon.eventmanager.model.ModelEvents;
 import com.linkmon.helpers.Timer;
 import com.linkmon.model.aonevonebattle.OneVBattlePhysicsComponent;
@@ -34,17 +35,17 @@ public class FlameMoveAction implements IMoveAction {
 				timer.start(); // Start timer once move hits target (gives the particles a little time to run)
 			}
 			else if(timer.ended)
-					player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ((OneVOneBattleComponent)player.getExtraComponents()).getCurrentMove().getParticleId(), throwObject.getX(), throwObject.getY()));
+					player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, player.getComponent(OneVOneBattleComponent.class).getCurrentMove().getParticleId(), throwObject.getX(), throwObject.getY()));
 			
 			if(timer.checkTimer()) {
 				timer2.start();
 				// apply damage (damage is pre-calculated in OneVBattle.playRound();)
-				((OneVOneBattleComponent)target.getExtraComponents()).updateHealth();
+				target.getComponent(OneVOneBattleComponent.class).updateHealth();
 				// Play damage particles
 				player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.DAMAGED, target.getX()+target.getWidth()/2, target.getY()+target.getHeight()/2));
 				player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.GREEN_STAR, target.getX()+target.getWidth()/2, target.getY()+target.getHeight()/2));
 				// Update energy
-				((OneVOneBattleComponent)player.getExtraComponents()).setEnergy(energy);
+				player.getComponent(OneVOneBattleComponent.class).setEnergy(energy);
 				
 				// Remove object
 				player.getWorld().removeObjectFromWorld(throwObject);
@@ -55,7 +56,7 @@ public class FlameMoveAction implements IMoveAction {
 		}
 		else if(timer2.checkTimer()) {
 			// Stop updating
-			((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+			player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 		}
 		
 		return false;
@@ -82,8 +83,9 @@ public class FlameMoveAction implements IMoveAction {
 	}
 	
 	private void createParticleAttack(GameObject player, GameObject target) {
-		throwObject = new GameObject(ObjectId.MEAT, 0, new MoveRenderingComponent(), null, new OneVBattlePhysicsComponent(), null);
-		
+		throwObject = new GameObject(ObjectId.MEAT, 0);
+		throwObject.addComponent(new MoveRenderingComponent());
+		throwObject.addComponent(new OneVBattlePhysicsComponent());
 		throwObject.direction = player.direction;
 		throwObject.setPosition(player.getX()+player.getHalfWidth()+(player.getHalfWidth()*player.direction), player.getY());
 		
@@ -91,9 +93,9 @@ public class FlameMoveAction implements IMoveAction {
 		
 		player.getWorld().addObjectToWorld(throwObject);
 		
-		((OneVBattlePhysicsComponent)throwObject.getPhysicsComponent()).update(throwObject, null);
+		throwObject.getComponent(OneVBattlePhysicsComponent.class).update(target, null);;
 		
-		((OneVBattlePhysicsComponent)throwObject.getPhysicsComponent()).dashTo((int)(target.getX()+(target.getWidth()/2)), (int)(target.getY()), throwObject, 20);
+		throwObject.getComponent(OneVBattlePhysicsComponent.class).dashTo((int)(target.getX()+(target.getWidth()/2)), (int)(target.getY()), throwObject, 20);
 		
 		//((MoveRenderingComponent)throwObject.getRenderer()).setParticleEffect(((OneVOneBattleComponent)player.getExtraComponents()).getCurrentMove().getId(), throwObject.getX()+throwObject.getWidth()/2, throwObject.getY()+throwObject.getHeight()/2);
 	}

@@ -13,7 +13,7 @@ public class GameObjectPool {
 	}
 	
 	public void reset() {
-		((CoinRollItemPhysicsComponent)object.getPhysicsComponent()).reset();
+		object.getComponent(CoinRollItemPhysicsComponent.class).reset();
 	}
 
 	public boolean isFreed() {

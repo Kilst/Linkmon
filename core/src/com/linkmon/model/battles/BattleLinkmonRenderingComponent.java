@@ -143,12 +143,12 @@ public class BattleLinkmonRenderingComponent extends LibgdxRenderingComponent {
 		super.update(linkmon);
 		
 		if(maxHealth == 0) {
-			maxHealth = ((BattleExtraComponent)linkmon.getExtraComponents()).getStats().getHealth();
+			maxHealth = linkmon.getComponent(BattleExtraComponent.class).getStats().getHealth();
 			Gdx.app.log("BattleRenderer", "MaxHealth: " + maxHealth);
 		}
-		health = ((BattleExtraComponent)linkmon.getExtraComponents()).getStats().getHealth();
+		health = linkmon.getComponent(BattleExtraComponent.class).getStats().getHealth();
 		
-		energy = ((BattleExtraComponent)linkmon.getExtraComponents()).getEnergy();
+		energy = linkmon.getComponent(BattleExtraComponent.class).getEnergy();
 		
 		updateNumber();
 		

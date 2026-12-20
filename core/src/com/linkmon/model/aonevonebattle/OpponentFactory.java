@@ -42,62 +42,62 @@ public class OpponentFactory {
 		
 		switch(id) {
 			case(OpponentId.levelOneOne) : {
-				opponent = new GameObject(LinkmonIds.FIRE_BABY, ObjectType.LINKMON, null, null, null, new LinkmonExtraComponents());
-				
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setHealth(100);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setAttack(10);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setDefense(10);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setSpeed(10);
+				opponent = new GameObject(LinkmonIds.FIRE_BABY, ObjectType.LINKMON);
+				opponent.addComponent(new LinkmonExtraComponents());
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setHealth(100);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setAttack(10);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setDefense(10);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setSpeed(10);
 				
 				return opponent;
 			}
 			case(OpponentId.levelOneTwo) : {
-				opponent = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON, null, null, null, new LinkmonExtraComponents());
-				
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setHealth(200);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setAttack(22);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setDefense(16);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setSpeed(33);
+				opponent = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON);
+				opponent.addComponent(new LinkmonExtraComponents());
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setHealth(200);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setAttack(22);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setDefense(16);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setSpeed(33);
 				
 				return opponent;
 			}
 			case(OpponentId.levelOneThree) : {
-				opponent = new GameObject(LinkmonIds.FIRE_BABY, ObjectType.LINKMON, null, null, null, new LinkmonExtraComponents());
-				
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setHealth(300);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setAttack(50);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setDefense(50);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setSpeed(29);
+				opponent = new GameObject(LinkmonIds.FIRE_BABY, ObjectType.LINKMON);
+				opponent.addComponent(new LinkmonExtraComponents());
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setHealth(300);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setAttack(50);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setDefense(50);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setSpeed(29);
 				
 				return opponent;
 			}
 			case(OpponentId.levelOneFour) : {
-				opponent = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON, null, null, null, new LinkmonExtraComponents());
-				
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setHealth(500);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setAttack(80);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setDefense(60);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setSpeed(26);
+				opponent = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON);
+				opponent.addComponent(new LinkmonExtraComponents());
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setHealth(500);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setAttack(80);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setDefense(60);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setSpeed(26);
 				
 				return opponent;
 			}
 			case(OpponentId.levelTwo) : {
-				opponent = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON, null, null, null, new LinkmonExtraComponents());
-				
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setHealth(500);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setAttack(85);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setDefense(15);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setSpeed(45);
+				opponent = new GameObject(LinkmonIds.FIRE_BOY, ObjectType.LINKMON);
+				opponent.addComponent(new LinkmonExtraComponents());
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setHealth(500);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setAttack(85);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setDefense(15);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setSpeed(45);
 				
 				return opponent;
 			}
 			case(OpponentId.levelThree) : {
-				opponent = new GameObject(LinkmonIds.FIRE_CHAMPION, ObjectType.LINKMON, null, null, null, new LinkmonExtraComponents());
-				
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setHealth(400);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setAttack(120);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setDefense(220);
-				((LinkmonExtraComponents)opponent.getExtraComponents()).getStats().setSpeed(180);
+				opponent = new GameObject(LinkmonIds.FIRE_CHAMPION, ObjectType.LINKMON);
+				opponent.addComponent(new LinkmonExtraComponents());
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setHealth(400);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setAttack(120);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setDefense(220);
+				opponent.getComponent(LinkmonExtraComponents.class).getStats().setSpeed(180);
 				
 				return opponent;
 			}

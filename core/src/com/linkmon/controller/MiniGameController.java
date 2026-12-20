@@ -32,13 +32,13 @@ public class MiniGameController implements ScreenListener {
 			case(MiniGameIds.DUCK_RACING) : {
 				miniGame = new DuckRacing(eManager);
 				worldController.setWorld(miniGame.getWorld());
-				miniGame.getWorld().setUpdating(true);
+				miniGame.start();
 				break;
 			}
 			case(MiniGameIds.COIN_ROLL) : {
 				miniGame = new CoinRoll(eManager);
 				worldController.setWorld(miniGame.getWorld());
-				miniGame.getWorld().setUpdating(true);
+				miniGame.start();
 				break;
 			}
 		}

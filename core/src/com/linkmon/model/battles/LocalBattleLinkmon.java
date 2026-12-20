@@ -81,7 +81,7 @@ public boolean updated;
 	}
 	
 	public LocalBattleLinkmon(GameObject linkmon, boolean isPlayerControlled, int targetId) {
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStats();
+		LinkmonStatsComponent stats = linkmon.getComponent(LinkmonExtraComponents.class).getStats();
 		this.id = linkmon.getId();
 		this.health = stats.getHealth();
 		this.attack = stats.getAttack();

@@ -3,6 +3,7 @@ package com.linkmon.model.items.components;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
+import com.linkmon.model.World;
 import com.linkmon.model.components.CollisionComponent;
 import com.linkmon.model.components.ICollisionComponent;
 import com.linkmon.model.components.PhysicsComponent;
@@ -22,18 +23,11 @@ public class PoopaScoopaPhysicsComponent extends PhysicsComponent {
 	}
 
 	int veloX = -1;
-
-	@Override
-	public void update(GameObject object, List<GameObject> objects) {
-		super.update(object, objects);
-		
-		collisionTest(object, objects);
-	}
 	
 	@Override
-	public void move(GameObject object) {
+	public void move(GameObject object, World world) {
 		// Move X
-		if(object.getX()+object.getWidth() > object.getWorld().getWidth()) {
+		if(object.getX()+object.getWidth() > world.getWidth()) {
 			veloX = -1;
 			object.isMoving = true;
 			object.direction = Direction.LEFT;
@@ -50,12 +44,42 @@ public class PoopaScoopaPhysicsComponent extends PhysicsComponent {
 	@Override
 	protected void collisionTest(GameObject object, List<GameObject> objects) {
 		// TODO Auto-generated method stub
-		if(collisionComponent != null)
+		if(collisionComponent != null) {
+			//Gdx.app.log("PoopaScoopa", "Collision comp check passed!");
 			for(GameObject collideObject : collisionComponent.getCollisionList()) {
+				//Gdx.app.log("PoopaScoopa", "Collision!");
 				if(collideObject.getType() == ObjectType.POOP) {
 					// Setting clicked removes the poop completely next frame when PoopComonent updates.
-					((PoopInputComponent)collideObject.getInputComponent()).setClicked(true);
+					collideObject.getComponent(PoopInputComponent.class).setClicked(true);
 				}
 			}
+		}
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		//Gdx.app.log("PoopaScoopa", "Update!");
+		move(object, world);
+		collisionComponent.update(object, world);
+		collisionTest(object, world.getObjects());
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 }

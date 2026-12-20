@@ -8,6 +8,7 @@ import com.linkmon.eventmanager.EventManager;
 import com.linkmon.eventmanager.model.ModelEvent;
 import com.linkmon.eventmanager.model.ModelEvents;
 import com.linkmon.helpers.Timer;
+import com.linkmon.model.World;
 import com.linkmon.model.aonevonebattle.moves.BeamAttackMoveAction;
 import com.linkmon.model.aonevonebattle.moves.DefendMoveAction;
 import com.linkmon.model.aonevonebattle.moves.FlameMoveAction;
@@ -84,8 +85,8 @@ public class OneVOneBattleComponent implements IExtraComponents {
 	private boolean turnEnded;
 	
 	public OneVOneBattleComponent(GameObject linkmon, EventManager eManager) {
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStats();
-		LinkmonMoveComponent moves = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getMoves();
+		LinkmonStatsComponent stats = linkmon.getComponent(LinkmonExtraComponents.class).getStats();
+		LinkmonMoveComponent moves = linkmon.getComponent(LinkmonExtraComponents.class).getMoves();
 		this.id = linkmon.getId();
 		this.health = stats.getHealth();
 		this.attack = stats.getAttack();
@@ -134,7 +135,7 @@ public class OneVOneBattleComponent implements IExtraComponents {
 		// Check if we set miss in the Battle precalculate method
 		if(missed) {
 			// Display missed message
-			((OneVBattleRenderingComponent)player.getRenderer()).setDamage("Miss!");
+			player.getComponent(OneVBattleRenderingComponent.class).setDamage("Miss!");
 			// Set damage to 0
 			damageTaken = 0;
 			// Reset missed here (was just going to move it to the start of the turn, but that would overwrite the precalculate)
@@ -144,9 +145,9 @@ public class OneVOneBattleComponent implements IExtraComponents {
 		else if(damageTaken > 0) {
 			// If we are defending(half damage) display brackets showing how much was defended (will always be the same number)
 			if(isDefending)
-				((OneVBattleRenderingComponent)player.getRenderer()).setDamage("-"+damageTaken+"("+damageTaken+")");
+				player.getComponent(OneVBattleRenderingComponent.class).setDamage("-"+damageTaken+"("+damageTaken+")");
 			else // Just display damage
-				((OneVBattleRenderingComponent)player.getRenderer()).setDamage("-"+damageTaken);
+				player.getComponent(OneVBattleRenderingComponent.class).setDamage("-"+damageTaken);
 			
 			health -= damageTaken;// Remove health
 			damageTaken = 0;// Reset damageTaken
@@ -161,7 +162,7 @@ public class OneVOneBattleComponent implements IExtraComponents {
 		// Called at the end of some moves
 		if(healingTaken > 0) {
 			// Display health message
-			((OneVBattleRenderingComponent)player.getRenderer()).setDamage("+"+healingTaken);
+			player.getComponent(OneVBattleRenderingComponent.class).setDamage("+"+healingTaken);
 			health += healingTaken; // Add health
 			healingTaken = 0; // Reset healingTaken
 			
@@ -173,7 +174,7 @@ public class OneVOneBattleComponent implements IExtraComponents {
 	
 	public void addEnergy(int energy) {
 		// Display energy update text
-		((OneVBattleRenderingComponent)player.getRenderer()).setDamage("+"+energy+ " Energy");
+		player.getComponent(OneVBattleRenderingComponent.class).setDamage("+"+energy+ " Energy");
 		// Add energy
 		setEnergy(energy);
 	}
@@ -290,33 +291,6 @@ public class OneVOneBattleComponent implements IExtraComponents {
 		else
 			return true;
 	}
-
-	@Override
-	public void update(GameObject object) {
-		// TODO Auto-generated method stub
-		if(playingTurn && !moveEnded) {
-			// This is IMPORTANT, as it dictates if the turn ends, how long it lasts, sets particles, creates objects etc.
-			// If the move doesn't complete, the game breaks and loops forever
-			// Currently the moves generally complete via x and y target positions
-			currentMove.update(object); // Updates the move used/created in playTurn(), it will set moveEnded to true once it has completed
-			if(!getStatus().isDarkness())
-				((OneVBattleRenderingComponent)this.getPlayer().getRenderer()).clearContinuousEffect();
-		}
-		else if(!turnEnded && moveEnded) { // Move ended
-			// End of turn after this frame
-			turnEnded = true;
-			// Move has hit the target, the target can now display any effect messages
-			((OneVOneBattleComponent)opponent.getExtraComponents()).setCycleMessages(true);
-			// The Darkness particles were getting added at the start of the turn, so I've put them here for now until I can think of a better way
-			if(((OneVOneBattleComponent)opponent.getExtraComponents()).getStatus().isDarkness())
-				((OneVBattleRenderingComponent)opponent.getRenderer()).setContinuousParticleEffect(ParticleIds.DARKNESS, opponent.getX()+opponent.getHalfWidth(), opponent.getY()+opponent.getHalfHeight());
-		}
-		
-		// Cycle through the messages any time we set cycleMessage/cycleWornOffMessages to true
-		// Messages are cycled at the start of our turn, and the end of our opponents
-		cycleMessages = cycleEffectMessages(effectAppliedMessages, cycleMessages);
-		cycleWornOffMessages = cycleEffectMessages(effectWornOffMessages, cycleWornOffMessages);
-	}
 	
 	public void addWornOffMessage(String message) {
 		effectWornOffMessages.add(message);
@@ -335,7 +309,7 @@ public class OneVOneBattleComponent implements IExtraComponents {
 			// Check if List isn't empty (otherwise nullpointer). Cycle through messages on a timer. Display in 1 second intervals.
 			if(!messages.isEmpty() && messageTimer.checkTimer()) {
 				// Set 1 message to render next frame, and then wait for the timer
-				((OneVBattleRenderingComponent)player.getRenderer()).setMessages(messages.get(0));
+				player.getComponent(OneVBattleRenderingComponent.class).setMessages(messages.get(0));
 				// Remove the message we just displayed.
 				messages.remove(0);
 				// Restart timer (the loop will run until it is empty, then set cycleMessage to false)
@@ -399,6 +373,51 @@ public class OneVOneBattleComponent implements IExtraComponents {
 	public boolean missed() {
 		// TODO Auto-generated method stub
 		return missed;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		if(playingTurn && !moveEnded) {
+			// This is IMPORTANT, as it dictates if the turn ends, how long it lasts, sets particles, creates objects etc.
+			// If the move doesn't complete, the game breaks and loops forever
+			// Currently the moves generally complete via x and y target positions
+			currentMove.update(object); // Updates the move used/created in playTurn(), it will set moveEnded to true once it has completed
+			if(!getStatus().isDarkness())
+				this.getPlayer().getComponent(OneVBattleRenderingComponent.class).clearContinuousEffect();
+		}
+		else if(!turnEnded && moveEnded) { // Move ended
+			// End of turn after this frame
+			turnEnded = true;
+			// Move has hit the target, the target can now display any effect messages
+			opponent.getComponent(OneVOneBattleComponent.class).setCycleMessages(true);
+			// The Darkness particles were getting added at the start of the turn, so I've put them here for now until I can think of a better way
+			if(opponent.getComponent(OneVOneBattleComponent.class).getStatus().isDarkness())
+				opponent.getComponent(OneVBattleRenderingComponent.class).setContinuousParticleEffect(ParticleIds.DARKNESS, opponent.getX()+opponent.getHalfWidth(), opponent.getY()+opponent.getHalfHeight());
+		}
+		
+		// Cycle through the messages any time we set cycleMessage/cycleWornOffMessages to true
+		// Messages are cycled at the start of our turn, and the end of our opponents
+		cycleMessages = cycleEffectMessages(effectAppliedMessages, cycleMessages);
+		cycleWornOffMessages = cycleEffectMessages(effectWornOffMessages, cycleWornOffMessages);
+	}
+	
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 
 	

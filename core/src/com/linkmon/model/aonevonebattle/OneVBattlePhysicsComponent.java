@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
+import com.linkmon.model.GameContext;
+import com.linkmon.model.World;
 import com.linkmon.model.components.IExtraComponents;
 import com.linkmon.model.components.IPhysicsComponent;
 import com.linkmon.model.gameobject.Direction;
@@ -174,15 +176,6 @@ public class OneVBattlePhysicsComponent implements IPhysicsComponent {
 	public int getHomeY() {
 		return homeY;
 	}
-
-	@Override
-	public void update(GameObject object, List<GameObject> objects) {
-		// TODO Auto-generated method stub
-		this.object = object;
-		checkDashPosition(object);
-		if(useGravity)
-			applyVelocity();
-	}
 	
 	public void applyVelocity() {
 		
@@ -200,7 +193,7 @@ public class OneVBattlePhysicsComponent implements IPhysicsComponent {
 	}
 
 	@Override
-	public void move(GameObject object) {
+	public void move(GameObject object, World world) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -213,6 +206,33 @@ public class OneVBattlePhysicsComponent implements IPhysicsComponent {
 
 	@Override
 	public void setMoveToX(float x) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		this.object = object;
+		checkDashPosition(object);
+		if(useGravity)
+			applyVelocity();
+	}
+	
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
 		// TODO Auto-generated method stub
 		
 	}

@@ -17,13 +17,15 @@ public class AnimationStateDefend extends BaseAnimationState {
 	public void update(IAnimationComponent animationComp, GameObject object) {
 		// TODO Auto-generated method stub
 		if(animationComp.isCurrentAnimationEnded() == true) {
-
+			
+			BattleExtraComponent battleComponent = object.getComponent(BattleExtraComponent.class);
+			
 //			((BattleExtraComponent)object.getExtraComponents()).getBattle().updateHealing(((BattleExtraComponent)((BattleExtraComponent)object.getExtraComponents()).getTarget().getExtraComponents()));
 //			((BattleExtraComponent)object.getExtraComponents()).getBattle().updateDamage(((BattleExtraComponent)((BattleExtraComponent)object.getExtraComponents()).getTarget().getExtraComponents()));
-			((BattleExtraComponent)object.getExtraComponents()).getBattle().updatePoison(((BattleExtraComponent)object.getExtraComponents()));
-			((BattleExtraComponent)object.getExtraComponents()).updatePoisonDamage();
+			battleComponent.getBattle().updatePoison(battleComponent);
+			battleComponent.updatePoisonDamage();
 			animationComp.setState(new AnimationStateIdle(animationComp));
-			((BattleExtraComponent)object.getExtraComponents()).setPlayingTurn(false);
+			battleComponent.setPlayingTurn(false);
 		}
 	}
 }

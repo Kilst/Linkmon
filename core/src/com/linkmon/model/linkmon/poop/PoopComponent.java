@@ -7,6 +7,7 @@ import com.badlogic.gdx.Gdx;
 import com.linkmon.eventmanager.model.ModelEvent;
 import com.linkmon.eventmanager.model.ModelEvents;
 import com.linkmon.helpers.Timer;
+import com.linkmon.model.GameContext;
 import com.linkmon.model.World;
 import com.linkmon.model.components.IExtraComponents;
 import com.linkmon.model.gameobject.GameObject;
@@ -23,9 +24,10 @@ public class PoopComponent implements IExtraComponents {
 	
 	private Timer timer;
 	
+	private GameContext context;
+	
 	public PoopComponent() {
 		poopList = new ArrayList<GameObject>();
-		
 		poopListRemove = new ArrayList<GameObject>();
 		
 		timer = new Timer(5, true);
@@ -36,7 +38,7 @@ public class PoopComponent implements IExtraComponents {
 	private void poopCheck(GameObject object) {
 		if(timer.checkTimer() && poopList.size() < 3) {
 			GameObject poop = ObjectFactory.getInstance().getObjectFromId(ObjectId.POOP);
-			poop.addInputComponent(new PoopInputComponent(object.getWorld().geteManager(), poop, this));
+			poop.addComponent(new PoopInputComponent(object.getWorld().geteManager(), poop, this));
 			poop.setPosition(object.getX()+(object.getWidth()/2)-(poop.getWidth()/2), object.getY());
 			poopList.add(poop);
 			object.getWorld().addObjectToWorld(poop);
@@ -50,17 +52,8 @@ public class PoopComponent implements IExtraComponents {
 	public void removePoop(GameObject poop) {
 		poopListRemove.add(poop);
 		if(poop.getWorld().getActive()) // Don't display particle effect if another world is active
-			poop.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.ROCK, poop.getX()+(poop.getWidth()/2), poop.getY()));
+			context.geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.ROCK, poop.getX()+(poop.getWidth()/2), poop.getY()));
 //		poop.getWorld().removeObjectFromWorld(poop);
-	}
-
-	@Override
-	public void update(GameObject object) {
-		// TODO Auto-generated method stub
-		
-		removePoops(object);
-		
-		poopCheck(object);
 	}
 
 	public List<GameObject> getPoopList() {
@@ -70,14 +63,14 @@ public class PoopComponent implements IExtraComponents {
 	
 	private void removePoops(GameObject object) {
 		for(GameObject poop : poopList) {
-			if(((PoopInputComponent)poop.getInputComponent()).isClicked()) {
+			if(poop.getComponent(PoopInputComponent.class).isClicked()) {
 				removePoop(poop);
 			}
 		}
 		
 		for(GameObject poop : poopListRemove) {
 			object.getWorld().removeObjectFromWorld(poop);
-			poop.getWorld().geteManager().removeInputListener(((PoopInputComponent)poop.getInputComponent()));
+			context.geteManager().removeInputListener(poop.getComponent(PoopInputComponent.class));
 			poopList.remove(poop);
 		}
 		
@@ -96,5 +89,31 @@ public class PoopComponent implements IExtraComponents {
 	public void setPoopList(ArrayList<GameObject> poopList) {
 		// TODO Auto-generated method stub
 		this.poopList = poopList;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+		removePoops(object);
+		poopCheck(object);
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		context = world.getGameContext();
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		context = null;
 	}
 }

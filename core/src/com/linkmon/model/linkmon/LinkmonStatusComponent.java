@@ -3,75 +3,62 @@ package com.linkmon.model.linkmon;
 import com.badlogic.gdx.Gdx;
 import com.linkmon.eventmanager.model.ModelEvent;
 import com.linkmon.eventmanager.model.ModelEvents;
-import com.linkmon.eventmanager.view.ViewEvent;
-import com.linkmon.eventmanager.view.ViewEvents;
 import com.linkmon.helpers.Timer;
+import com.linkmon.model.GameContext;
+import com.linkmon.model.World;
 import com.linkmon.model.components.IExtraComponents;
 import com.linkmon.model.gameobject.GameObject;
 
 public class LinkmonStatusComponent implements IExtraComponents {
 	
+	private static final int MIN_HUNGER = 0;
+	private static final int MAX_HUNGER = 100;
+	private static final int HUNGER_THRESHOLD = 30;
+	
+	private static final int MIN_EXHAUSTION = 0;
+	private static final int MAX_EXHAUSTION = 100;
+	private static final int EXHAUSTION_THRESHOLD = 11;
+	
 	private boolean isDead;
 	
 	private BirthDate birthDate;
-	private boolean isHungry;
 	private int hungerLevel = 100;
 	private boolean isSleepy = false; // Check phone clock
-	private boolean isExhausted;
 	private int exhaustionLevel = 100;
 	private boolean isSick; // From not cleaning poops, making pet exhausted, staying hungry too long etc
 	private int careMistakes; // From not cleaning poops, making pet exhausted, staying hungry too long etc
-	private int happiness = 100; // Not sure what to do with this, just an idea
+	//private int happiness = 100; // Not sure what to do with this, just an idea
 	
 	private int growthStage = 0;
 
-	private GameObject linkmon;
 	private LinkmonTimerComponent timers;
 	
-	@Override
-	public void update(GameObject object) {
-		// TODO Auto-generated method stub
-		if(linkmon == null) {
-			linkmon = object;
-			timers = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getTimers();
-			
-			linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.UPDATE_EXHAUSTION_LEVEL, exhaustionLevel));
-			linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.UPDATE_HUNGER_LEVEL, hungerLevel));
-		}
-		
-		updateHunger(timers.getHungerTimer());
-		
-		updateExhaustion(timers.getExhaustionTimer());
+	private GameContext context;
+	
+	public LinkmonStatusComponent(LinkmonTimerComponent timers) {
+		birthDate = new BirthDate();
+		this.timers = timers;
 	}
 	
 	private void updateExhaustion(Timer exhaustionTimer) {
-		// TODO Auto-generated method stub
 		if(exhaustionTimer.checkTimer()) {
 			addExhaustionLevel(1);
 		}
 	}
 	
 	public void addExhaustionLevel(int amount) {
-		// TODO Auto-generated method stub
-		exhaustionLevel += amount;
-		
-		if(exhaustionLevel <= 11) {
-			
-			isExhausted = true;
+		this.exhaustionLevel += amount;
+		this.exhaustionLevel = Math.max(MIN_EXHAUSTION, Math.min(MAX_EXHAUSTION, exhaustionLevel));
 
-			if(exhaustionLevel < 0)
-				exhaustionLevel = 0;
-		}
-		else if(exhaustionLevel > 100)
-			exhaustionLevel = 100;
-		else
-			isExhausted = false;
-		
-		linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.UPDATE_EXHAUSTION_LEVEL, exhaustionLevel));
+		context.geteManager().notify(new ModelEvent(ModelEvents.UPDATE_EXHAUSTION_LEVEL, exhaustionLevel));
 	}
 
 	public boolean isHungry() {
-		return isHungry;
+		return this.hungerLevel < HUNGER_THRESHOLD;
+	}
+	
+	public boolean isExhausted() {
+		return this.exhaustionLevel < EXHAUSTION_THRESHOLD;
 	}
 	
 	public boolean isSleepy() {
@@ -92,37 +79,21 @@ public class LinkmonStatusComponent implements IExtraComponents {
 			addHungerLevel(-1);
 		}
 	}
-	
-	private void updateSleepy() {
-		
-	}
 
 	public void addHungerLevel(int amount) {
-		// TODO Auto-generated method stub
-		hungerLevel += amount;
-		
-		if(hungerLevel < 30) {
-			
-			isHungry = true;
-
-			if(hungerLevel < 0)
-				hungerLevel = 0;
-		}
-		else if(hungerLevel > 100)
-			hungerLevel = 100;
-		else
-			isHungry = false;
-		
-		linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.UPDATE_HUNGER_LEVEL, hungerLevel));
+		this.hungerLevel += amount;
+		this.hungerLevel = Math.max(MIN_HUNGER, Math.min(MAX_HUNGER, hungerLevel));
 	}
 
 	public int getHungerLevel() {
-		// TODO Auto-generated method stub
-		return hungerLevel;
+		return this.hungerLevel;
+	}
+	
+	public int getExhaustionLevel() {
+		return exhaustionLevel;
 	}
 
 	public BirthDate getBirthDate() {
-		// TODO Auto-generated method stub
 		return birthDate;
 	}
 
@@ -135,27 +106,26 @@ public class LinkmonStatusComponent implements IExtraComponents {
 	}
 
 	public int getGrowthStage() {
-		// TODO Auto-generated method stub
 		return growthStage;
 	}
 
 	public void updateGrowthStage() {
-		// TODO Auto-generated method stub
 		growthStage += 1;
 	}
 
 	public void setHungerLevel(int hungerLevel) {
-		// TODO Auto-generated method stub
-		this.hungerLevel = hungerLevel;
+		this.hungerLevel = Math.max(MIN_HUNGER, Math.min(MAX_HUNGER, hungerLevel));
 	}
 
+	public void setExhaustionLevel(int exhaustionLevel) {
+		this.exhaustionLevel = Math.max(MIN_EXHAUSTION, Math.min(MAX_EXHAUSTION, exhaustionLevel));
+	}
+	
 	public void setSick(boolean isSick) {
-		// TODO Auto-generated method stub
 		this.isSick = isSick;
 	}
 
 	public void setCareMistakes(int careMistakes) {
-		// TODO Auto-generated method stub
 		this.careMistakes = careMistakes;
 	}
 
@@ -165,5 +135,29 @@ public class LinkmonStatusComponent implements IExtraComponents {
 
 	public void setDead(boolean isDead) {
 		this.isDead = isDead;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		updateHunger(timers.getHungerTimer());
+		updateExhaustion(timers.getExhaustionTimer());
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		this.context = world.getGameContext();
+		context.geteManager().notify(new ModelEvent(ModelEvents.UPDATE_EXHAUSTION_LEVEL, exhaustionLevel));
+		context.geteManager().notify(new ModelEvent(ModelEvents.UPDATE_HUNGER_LEVEL, hungerLevel));
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		context = null;
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+	    context = null;
+	    timers = null;
 	}
 }

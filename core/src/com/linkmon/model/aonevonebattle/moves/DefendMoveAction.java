@@ -24,7 +24,7 @@ public class DefendMoveAction implements IMoveAction {
 			// update animation
 			if(!(animComp.getState() instanceof AnimationStateAttack)) {
 				animComp.setState(new AnimationStateAttack(animComp));
-				((OneVBattleRenderingComponent)player.getRenderer()).setParticleEffect(ParticleIds.DEFEND, player.getX()+player.getWidth()/2, player.getY());
+				player.getComponent(OneVBattleRenderingComponent.class).setParticleEffect(ParticleIds.DEFEND, player.getX()+player.getWidth()/2, player.getY());
 			}
 			
 			// apply damage
@@ -36,9 +36,9 @@ public class DefendMoveAction implements IMoveAction {
 				running = false;
 				Gdx.app.log("Move", "running = false");
 				
-				((OneVOneBattleComponent)player.getExtraComponents()).setEnergy(energy);
-				((OneVOneBattleComponent)player.getExtraComponents()).setDefending(true);
-				((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+				player.getComponent(OneVOneBattleComponent.class).setEnergy(energy);
+				player.getComponent(OneVOneBattleComponent.class).setDefending(true);
+				player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 			}
 		}
 		

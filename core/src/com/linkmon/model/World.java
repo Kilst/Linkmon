@@ -6,14 +6,12 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.linkmon.eventmanager.EventManager;
 import com.linkmon.model.components.IRenderingComponent;
+import com.linkmon.model.components.InputComponent;
 import com.linkmon.model.gameobject.GameObject;
-import com.linkmon.model.gameobject.ObjectFactory;
-import com.linkmon.model.gameobject.ObjectId;
-import com.linkmon.model.gamesave.AESEncryptor;
-import com.linkmon.model.gamesave.JsonSaver;
-import com.linkmon.model.libgdx.LibgdxRenderingComponent;
 
 public class World {
+	
+	private GameContext context;
 	
 	private List<GameObject> objects;
 	
@@ -34,6 +32,8 @@ public class World {
 	
 	private boolean isUpdating = true;
 	
+	private boolean pendingDispose = false;
+	
 	public World(EventManager eManager, float width, float height) {
 		
 		this.eManager = eManager;
@@ -46,6 +46,14 @@ public class World {
 		objectQueueRemove = new ArrayList<GameObject>();
 	}
 	
+	public void setGameContext(GameContext context) {
+		this.context = context;
+	}
+	
+	public GameContext getGameContext() {
+		return context;
+	}
+	
 	public void addRenderer(IRenderingComponent renderer) {
 		this.renderer = renderer;
 	}
@@ -53,28 +61,30 @@ public class World {
 	public void addObjectToWorld(GameObject object) {
 		if(!objects.contains(object)) {
 			objectQueueAdd.add(object);
-			object.addWorld(this);
+			
 		}
 	}
 	
 	public void removeObjectFromWorld(GameObject object) {
 		if(objects.contains(object)) {
 			objectQueueRemove.add(object);
-			if(object.getInputComponent() != null)
-				eManager.removeInputListener(object.getInputComponent());
 			Gdx.app.log("World", "Removed!");
-
 		}
 	}
 	
 	protected void updateQueues() {
 		for(GameObject object : objectQueueRemove) {
 			objects.remove(object);
+			object.onRemoveFromWorld(object, this);
+			object.addWorld(null);
 		}
 		objectQueueRemove.clear();
 		
 		for(GameObject object : objectQueueAdd) {
 			objects.add(object);
+			object.addWorld(this);
+			object.onAddToWorld(object, this);
+			Gdx.app.log("World", "Object added: " + object.getName());
 		}
 		objectQueueAdd.clear();
 	}
@@ -82,13 +92,19 @@ public class World {
 	public void update() {
 		
 		updateQueues();
+		if(pendingDispose) {
+			dispose();
+			return;
+		}
+		
 		for(GameObject object : objects) {
-			object.update(objects);
+			object.update(this);
 		}
 	}
 
 	public List<GameObject> getObjects() {
 		// TODO Auto-generated method stub
+		//return Collections.unmodifiableList(objects);   WE WANt thiS one
 		return objects;
 	}
 
@@ -142,5 +158,19 @@ public class World {
 	
 	public boolean isUpdating() {
 		return isUpdating;
+	}
+	
+	public void dispose() {
+		if(objectQueueAdd.isEmpty()	&& objectQueueRemove.isEmpty()) {
+			for(GameObject object : objects) {
+				object.dispose(object);
+			}
+			objects.clear();
+			pendingDispose = false;
+		}
+		else {
+			// Skip this frame, as there are currently objects in the add/remove queues. These mwill be removed onS next WSframe
+			pendingDispose = true;
+		}
 	}
 }

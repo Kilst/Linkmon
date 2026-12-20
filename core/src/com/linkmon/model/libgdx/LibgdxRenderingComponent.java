@@ -1,10 +1,13 @@
 package com.linkmon.model.libgdx;
 
+import java.util.List;
+
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.linkmon.helpers.ResourceLoader;
+import com.linkmon.model.World;
 import com.linkmon.model.components.IRenderingComponent;
 import com.linkmon.model.gameobject.Direction;
 import com.linkmon.model.gameobject.GameObject;
@@ -110,6 +113,41 @@ public class LibgdxRenderingComponent implements IRenderingComponent {
 		// TODO Auto-generated method stub
 //		if(sprite != null)
 //			sprite.getTexture().dispose();
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		if(sprite != null)
+			updateSprite(object);
+		if(animation!= null) {
+			updateAnimation(object);
+			animation.getCurrentAnimation();
+		}
+	}
+
+	@Override
+	public void update(GameObject object, List<GameObject> objects) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

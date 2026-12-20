@@ -82,7 +82,7 @@ public class GameSave {
 		
 		for(int i = 0; i < player.getItems().size(); i++) {
 			this.items[i][0] = player.getItems().get(i).getId();
-			this.items[i][1] = ((ItemComponent)player.getItems().get(i).getExtraComponents()).getQuantity();
+			this.items[i][1] = player.getItems().get(i).getComponent(ItemComponent.class).getQuantity();
 		}
 		
 		// Linkmon
@@ -92,9 +92,9 @@ public class GameSave {
 		
 		this.id = player.getLinkmon().getId();
 		
-		LinkmonStatusComponent status = ((LinkmonExtraComponents)player.getLinkmon().getExtraComponents()).getStatus();
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)player.getLinkmon().getExtraComponents()).getStats();
-		PoopComponent poops = ((LinkmonExtraComponents)player.getLinkmon().getExtraComponents()).getPoopComponent();
+		LinkmonStatusComponent status = player.getLinkmon().getComponent(LinkmonExtraComponents.class).getStatus();
+		LinkmonStatsComponent stats = player.getLinkmon().getComponent(LinkmonExtraComponents.class).getStats();
+		PoopComponent poops = player.getLinkmon().getComponent(LinkmonExtraComponents.class).getPoopComponent();
 		
 		this.hungerLevel = status.getHungerLevel();
 		this.exhaustionLevel = 0;
@@ -152,9 +152,9 @@ public class GameSave {
 	
 	private GameObject getSavedLinkmon() {
 		GameObject linkmon = ObjectFactory.getInstance().createLinkmon(id);
-		LinkmonStatusComponent status = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus();
-		LinkmonStatsComponent stats = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getStats();
-		PoopComponent poops = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getPoopComponent();
+		LinkmonStatusComponent status = linkmon.getComponent(LinkmonExtraComponents.class).getStatus();
+		LinkmonStatsComponent stats = linkmon.getComponent(LinkmonExtraComponents.class).getStats();
+		PoopComponent poops = linkmon.getComponent(LinkmonExtraComponents.class).getPoopComponent();
 		
 		status.setBirthDate(new BirthDate(hour, minute ,day ,month , year, nano));
 		

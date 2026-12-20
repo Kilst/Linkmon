@@ -22,8 +22,8 @@ public class LinkmonInputComponent extends InputComponent {
 		super.update(object);
 		// TODO Auto-generated method stub
 		if(clicked) {
-			if(action != null && ((BattleExtraComponent)object.getExtraComponents()) != null) {
-				if(!((BattleExtraComponent)object.getExtraComponents()).getBattle().getBattleManager().isPlaying())
+			if(action != null && object.getComponent(BattleExtraComponent.class) != null) {
+				if(!(object.getComponent(BattleExtraComponent.class)).getBattle().getBattleManager().isPlaying())
 					action.doAction(object);
 			}
 			clicked = false;

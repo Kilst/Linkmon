@@ -24,6 +24,8 @@ import com.linkmon.model.linkmon.LinkmonExtraComponents;
 import com.linkmon.model.linkmon.LinkmonInputComponent;
 import com.linkmon.model.linkmon.LinkmonPhysicsComponent;
 import com.linkmon.model.linkmon.RankIds;
+import com.linkmon.model.linkmon.poop.PoopComponent;
+import com.linkmon.model.linkmon.poop.PoopInputComponent;
 import com.linkmon.model.minigames.coinroll.CoinRollItemPhysicsComponent;
 import com.linkmon.view.particles.ParticleIds;
 
@@ -36,13 +38,16 @@ public class LibgdxObjectFactory implements IGameObjectFactory {
 	
 	public GameObject createLinkmon(int id) {
 		
-		GameObject linkmon = new GameObject(id, ObjectType.LINKMON, new LinkmonRenderingComponent(), null,
-				new LinkmonPhysicsComponent(), new LinkmonExtraComponents());
-		((LibgdxRenderingComponent)linkmon.getRenderer()).setAnimation(new LinkmonAnimationComponent(linkmon.getId()));
+		GameObject linkmon = new GameObject(id, ObjectType.LINKMON);
 		
-		((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().setBirthDate();
+		LinkmonRenderingComponent renderer = new LinkmonRenderingComponent();
+		renderer.setAnimation(new LinkmonAnimationComponent(linkmon.getId()));
 		
-		linkmon.addInputComponent(new LinkmonInputComponent(eManager, linkmon, null));
+		linkmon.addComponent(renderer);
+		linkmon.addComponent(new LinkmonPhysicsComponent());
+		linkmon.addComponent(new LinkmonExtraComponents());
+		linkmon.addComponent(new LinkmonInputComponent(eManager, linkmon, null));
+		
 		linkmon.setX(0);
 		linkmon.setY(65);
 		//linkmon.getPhysicsComponent().setMoveToX(700);
@@ -85,69 +90,87 @@ public class LibgdxObjectFactory implements IGameObjectFactory {
 	}
 	
 	public GameObject getObjectFromId(int id) {
+		GameObject object = null;
 		switch(id) {
 			case (ObjectId.POOP) : {
-				GameObject poop = new GameObject(id, ObjectType.POOP, new LibgdxRenderingComponent(), null, null, null);
-				((LibgdxRenderingComponent)poop.getRenderer()).setSprite(poop);
-				poop.setName("Poop");
-				return poop;
+				object = new GameObject(id, ObjectType.POOP);
+				object.addComponent(new LibgdxRenderingComponent());
+				object.getComponent(LibgdxRenderingComponent.class).setSprite(object);
+				//object.addComponent(new PoopInputComponent(eManager, object));
+				object.setName("Poop");
+				break;
 			}
 			case (ObjectId.MEAT) : {
 				ItemComponent foodComp = new ItemComponent(new FeedItemAction(100), 1, 50, ItemType.FOOD, "Adds to Linkmons fullness");
-				GameObject meat = new GameObject(id, ObjectType.ITEM, null, null, null, foodComp);
-				meat.setName("Meat");
-				return meat;
+				object = new GameObject(id, ObjectType.ITEM);
+				object.addComponent(foodComp);
+				object.setName("Meat");
+				break;
 			}
 			case (ObjectId.REVIVE_POTION) : {
 				ItemComponent itemComp = new ItemComponent(new ReviveItemAction(), 1, 5000, ItemType.POTION, "Revives your Linkmon if dead.");
-				GameObject revive = new GameObject(id, ObjectType.ITEM, null, null, null, itemComp);
-				revive.setName("Revive Potion");
-				return revive;
+				object = new GameObject(id, ObjectType.ITEM);
+				object.addComponent(itemComp);
+				object.setName("Revive Potion");
+				break;
 			}
 			case (ObjectId.HEALTH_POTION) : {
 				ItemComponent itemComp = new ItemComponent(new HealthPotionItemAction(100), 1, 500, ItemType.RECOVERY, "Heals 100hp.");
-				GameObject healthPot = new GameObject(id, ObjectType.ITEM, new LibgdxRenderingComponent(), null, null, itemComp);
-				healthPot.setName("Health Potion");
-				((LibgdxRenderingComponent)healthPot.getRenderer()).setSprite(healthPot);
-				return healthPot;
+				object = new GameObject(id, ObjectType.ITEM);
+				object.addComponent(new LibgdxRenderingComponent());
+				object.addComponent(itemComp);
+				object.setName("Health Potion");
+				object.getComponent(LibgdxRenderingComponent.class).setSprite(object);
+				break;
 			}
 			case (ObjectId.ENERGY_POTION) : {
 				ItemComponent itemComp = new ItemComponent(new EnergyPotionItemAction(25), 1, 500, ItemType.RECOVERY, "Adds 25 energy.");
-				GameObject healthPot = new GameObject(id, ObjectType.ITEM, new LibgdxRenderingComponent(), null, null, itemComp);
-				healthPot.setName("Energy Potion");
-				((LibgdxRenderingComponent)healthPot.getRenderer()).setSprite(healthPot);
-				return healthPot;
+				object = new GameObject(id, ObjectType.ITEM);
+				object.addComponent(new LibgdxRenderingComponent());
+				object.addComponent(itemComp);
+				object.setName("Energy Potion");
+				object.getComponent(LibgdxRenderingComponent.class).setSprite(object);
+				break;
 			}
 			case (ObjectId.POOPA_SCOOPA) : {
 				ItemComponent foodComp = new ItemComponent(new AddToWorldItemAction(), 1, 500, ItemType.PLACEABLE, "Automatically cleans poop!");
-				GameObject poopaScoopa2001 = new GameObject(ObjectId.POOPA_SCOOPA, ObjectType.ITEM, new LibgdxRenderingComponent(), null, new PoopaScoopaPhysicsComponent(new CollisionComponent()), foodComp);
-				poopaScoopa2001.setName("PoopaScoopa2001");
-				poopaScoopa2001.setY(65);
-				//((LibgdxRenderingComponent)poopaScoopa2001.getRenderer()).setSprite(poopaScoopa2001);
-				((LibgdxRenderingComponent)poopaScoopa2001.getRenderer()).setAnimation(new PoopaScoopaAnimationComponent(poopaScoopa2001));
-				return poopaScoopa2001;
+				object = new GameObject(ObjectId.POOPA_SCOOPA, ObjectType.ITEM);
+				object.addComponent(new LibgdxRenderingComponent());
+				object.addComponent(new PoopaScoopaPhysicsComponent(new CollisionComponent()));
+				object.addComponent(foodComp);
+				object.setName("Poopa Scoopa 5000");
+				object.setY(65);
+				//((LibgdxRenderingComponent)object.getRenderer()).setSprite(object);
+				object.getComponent(LibgdxRenderingComponent.class).setAnimation(new PoopaScoopaAnimationComponent(object));
+				break;
 			}
 			case (ObjectId.MEDICINE) : {
 				ItemComponent itemComp = new ItemComponent(new MedicineItemAction(), 1, 250, ItemType.POTION, "Use this if your Linkmon is sick.");
-				GameObject medicine = new GameObject(id, ObjectType.ITEM, null, null, null, itemComp);
-				medicine.setName("Medicine");
-				return medicine;
+				object = new GameObject(id, ObjectType.ITEM);
+				object.addComponent(itemComp);
+				object.setName("Medicine");
+				break;
 			}
 			case (ObjectId.FIREBALL) : {
-				GameObject fallingPoop = new GameObject(id, ObjectType.FIREBALL, new MoveRenderingComponent(), null, new CoinRollItemPhysicsComponent(new CircleCollisionComponent()), null);
-				fallingPoop.setName("FireBall");
-				((MoveRenderingComponent)fallingPoop.getRenderer()).setSprite(fallingPoop);
-				((MoveRenderingComponent)fallingPoop.getRenderer()).setParticleEffect(ParticleIds.FIREBALL, fallingPoop.getX()+fallingPoop.getWidth(), fallingPoop.getY()+fallingPoop.getHeight()/2);
-				return fallingPoop;
+				object = new GameObject(id, ObjectType.FIREBALL);
+				object.addComponent(new MoveRenderingComponent());
+				object.addComponent(new CoinRollItemPhysicsComponent(new CircleCollisionComponent()));
+				object.setName("FireBall");
+				object.getComponent(LibgdxRenderingComponent.class).setSprite(object);
+				object.getComponent(MoveRenderingComponent.class).setParticleEffect(ParticleIds.FIREBALL, object.getX()+object.getWidth(), object.getY()+object.getHeight()/2);
+				break;
 			}
 			case (ObjectId.RING) : {
-				GameObject ring = new GameObject(id, ObjectType.ITEM, new LibgdxRenderingComponent(), null, new CoinRollItemPhysicsComponent(new CircleCollisionComponent()), null);
-				ring.setName("Ring");
-				((LibgdxRenderingComponent)ring.getRenderer()).setSprite(ring);
-				return ring;
+				object = new GameObject(id, ObjectType.ITEM);
+				object.addComponent(new LibgdxRenderingComponent());
+				object.addComponent(new CoinRollItemPhysicsComponent(new CircleCollisionComponent()));
+				object.setName("Ring");
+				object.getComponent(LibgdxRenderingComponent.class).setSprite(object);
+				break;
 			}
 		}
-		return null;
+
+		return object;
 	}
 
 	@Override

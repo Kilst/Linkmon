@@ -33,7 +33,7 @@ public class HealthPotionItemAction implements IItemAction {
 		try {
 			OneVMove move = new OneVMove(MoveIds.HEAL, MoveIds.HEAL, MoveType.SPECIAL, healAmount, 0, "Heal", new ItemMoveAction(), null);
 			move.setItemObject(item);
-			((OneVOneBattleComponent)linkmon.getExtraComponents()).setCurrentMove(move);
+			linkmon.getComponent(OneVOneBattleComponent.class).setCurrentMove(move);
 		return null;
 		} catch(Exception e) {
 			return CompleteMessageFactory.getMessageFromId(CompleteMessageId.ONLY_IN_BATTLE_ERROR);

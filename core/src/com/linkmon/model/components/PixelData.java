@@ -17,15 +17,15 @@ public class PixelData {
 	
 
 	public void getPixelData(GameObject object) {
-		if (!((LibgdxRenderingComponent)object.getRenderer()).getSprite().getTexture().getTextureData().isPrepared()) {
-			((LibgdxRenderingComponent)object.getRenderer()).getSprite().getTexture().getTextureData().prepare();
+		if (!object.getComponent(LibgdxRenderingComponent.class).getSprite().getTexture().getTextureData().isPrepared()) {
+			object.getComponent(LibgdxRenderingComponent.class).getSprite().getTexture().getTextureData().prepare();
 	    }
 		
 		pixelGrid = new int[(int) object.getWidth()+1][(int) object.getHeight()+1]; // 0 = transparent, 1 = filled
 
 		rows = new int[(int) object.getHeight()+1]; // Y Height (returns height of pixel column based on player Xpos)
 		
-		Pixmap pixmap = ((LibgdxRenderingComponent)object.getRenderer()).getSprite().getTexture().getTextureData().consumePixmap();
+		Pixmap pixmap = object.getComponent(LibgdxRenderingComponent.class).getSprite().getTexture().getTextureData().consumePixmap();
 		
 		for (int x = 0; x < (int) object.getWidth(); x++) {
 			int countY = 0;

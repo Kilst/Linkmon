@@ -10,7 +10,7 @@ public class InputActionTarget implements IInputAction {
 	@Override
 	public void doAction(GameObject object) {
 		// Set Target
-		((BattleExtraComponent)object.getExtraComponents()).getBattle().setPlayerTarget(((BattleExtraComponent)object.getExtraComponents()).getBattleLinkmon().getTargetId());
+		object.getComponent(BattleExtraComponent.class).getBattle().setPlayerTarget((object.getComponent(BattleExtraComponent.class)).getBattleLinkmon().getTargetId());
 		Gdx.app.log("INPUT ACTION TARGET", "Setting target");
 	}
 

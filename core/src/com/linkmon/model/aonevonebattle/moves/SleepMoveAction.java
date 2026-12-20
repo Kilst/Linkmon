@@ -19,7 +19,7 @@ public class SleepMoveAction implements IMoveAction {
 			// update animation
 			if(!(animComp.getState() instanceof AnimationStateAttack)) {
 				animComp.setState(new AnimationStateAttack(animComp));
-				((OneVBattleRenderingComponent)player.getRenderer()).setParticleEffect(ParticleIds.SLEEP, player.getX()+player.getWidth(), player.getY()+player.getHeight());
+				player.getComponent(OneVBattleRenderingComponent.class).setParticleEffect(ParticleIds.SLEEP, player.getX()+player.getWidth(), player.getY()+player.getHeight());
 			}
 			
 			// apply damage
@@ -27,9 +27,9 @@ public class SleepMoveAction implements IMoveAction {
 				// apply damage
 //				((OneVOneBattleComponent)target.getExtraComponents()).updateHealth();
 				// Stop updating
-				((OneVBattleRenderingComponent)player.getRenderer()).setParticleEffect(ParticleIds.SLEEP, player.getX()+player.getWidth(), player.getY()+player.getHeight());
+				player.getComponent(OneVBattleRenderingComponent.class).setParticleEffect(ParticleIds.SLEEP, player.getX()+player.getWidth(), player.getY()+player.getHeight());
 				running = false;
-				((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+				player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 			}
 		}
 		

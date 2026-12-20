@@ -80,6 +80,6 @@ public class MoveRenderingComponent extends LibgdxRenderingComponent {
 		    
 		float distance = (float) Math.sqrt(dx-dy);
 		
-		batch.draw(tail, object.getX()+object.getWidth()/2, object.getY()+(object.getHeight()/2)-tail.getHeight()/2, (tail.getWidth()/2), (tail.getHeight()/2), -distance, tail.getHeight(), 1, 1, -((MovePhysicsComponent)object.getPhysicsComponent()).getAngle());
+		batch.draw(tail, object.getX()+object.getWidth()/2, object.getY()+(object.getHeight()/2)-tail.getHeight()/2, (tail.getWidth()/2), (tail.getHeight()/2), -distance, tail.getHeight(), 1, 1, -(object.getComponent(MovePhysicsComponent.class)).getAngle());
 	}
 }

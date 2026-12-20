@@ -4,32 +4,22 @@ import com.linkmon.eventmanager.model.ModelEvent;
 import com.linkmon.eventmanager.model.ModelEvents;
 import com.linkmon.eventmanager.view.ViewEvent;
 import com.linkmon.eventmanager.view.ViewEvents;
+import com.linkmon.model.World;
 import com.linkmon.model.components.IExtraComponents;
 import com.linkmon.model.gameobject.GameObject;
 
 public class EvolutionComponent implements IExtraComponents {
-
-	@Override
-	public void update(GameObject object) {
-		// TODO Auto-generated method stub
-		if(((LinkmonExtraComponents)object.getExtraComponents()).getTimers().getEvolutionTimer().checkTimer()) {
-			int newId = evolutionCheck(object);
-			if(object.getId() != newId) {
-				evolve(object, newId);
-			}
-		}
-	}
 	
 	private void evolve(GameObject linkmon, int newId) {
 		linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.EVOLVE, (int)linkmon.getId(), (int)newId));
 		linkmon.setId(newId);
-		((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().updateGrowthStage();
-		((LinkmonExtraComponents)linkmon.getExtraComponents()).getTimers().updateTimers(((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().getGrowthStage());
+		linkmon.getComponent(LinkmonExtraComponents.class).getStatus().updateGrowthStage();
+		linkmon.getComponent(LinkmonExtraComponents.class).getTimers().updateTimers(linkmon.getComponent(LinkmonExtraComponents.class).getStatus().getGrowthStage());
 	}
 	
 	private int evolutionCheck(GameObject linkmon) {
 		
-		switch(((LinkmonExtraComponents)linkmon.getExtraComponents()).getStatus().getGrowthStage()) {
+		switch(linkmon.getComponent(LinkmonExtraComponents.class).getStatus().getGrowthStage()) {
 			case(GrowthStages.BABY) : {
 				return babyCheck(linkmon);
 			}
@@ -57,6 +47,35 @@ public class EvolutionComponent implements IExtraComponents {
 			}
 		}
 		return linkmon.getId();
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		if(object.getComponent(LinkmonExtraComponents.class).getTimers().getEvolutionTimer().checkTimer()) {
+			int newId = evolutionCheck(object);
+			if(object.getId() != newId) {
+				evolve(object, newId);
+			}
+		}
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

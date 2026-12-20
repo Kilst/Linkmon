@@ -25,12 +25,6 @@ public class ItemComponent implements IExtraComponents {
 		this.itemText = itemText;
 	}
 	
-	@Override
-	public void update(GameObject object) {
-		// TODO Auto-generated method stub
-		
-	}
-	
 	public CompleteMessage use(GameObject item, GameObject linkmon, World world) {
 		return action.use(item, linkmon, world);
 	}
@@ -78,5 +72,29 @@ public class ItemComponent implements IExtraComponents {
 
 	public void setItemText(String itemText) {
 		this.itemText = itemText;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+	
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 }

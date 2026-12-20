@@ -40,7 +40,7 @@ public class PlayerController implements ScreenListener {
 	
 	public void buyItem(int id, int amount) {
 		GameObject item = ObjectFactory.getInstance().getObjectFromId(id);
-		((ItemComponent)item.getExtraComponents()).setQuantity(amount);
+		item.getComponent(ItemComponent.class).setQuantity(amount);
 		player.buyItem(item);
 	}
 	
@@ -53,7 +53,7 @@ public class PlayerController implements ScreenListener {
 	
 	public void getPlayerItems(IPlayerItems window, int type) {
 		for(GameObject itemObject : player.getItems()) {
-			ItemComponent item = ((ItemComponent)itemObject.getExtraComponents());
+			ItemComponent item = itemObject.getComponent(ItemComponent.class);
 			
 			Gdx.app.log("PC", "Test Item!  TypeId: " + type + "   ItemTypeId: " + item.getType() + "    ItemName: " + itemObject.getName());
 			
@@ -156,10 +156,11 @@ public class PlayerController implements ScreenListener {
 
 	public void updateLinkmonStats(int addedHealth, int addedAttack, int addedDefense, int addedSpeed) {
 		// TODO Auto-generated method stub
-		((LinkmonExtraComponents)player.getLinkmon().getExtraComponents()).getStats().addHealth(addedHealth);
-		((LinkmonExtraComponents)player.getLinkmon().getExtraComponents()).getStats().addAttack(addedAttack);
-		((LinkmonExtraComponents)player.getLinkmon().getExtraComponents()).getStats().addDefense(addedDefense);
-		((LinkmonExtraComponents)player.getLinkmon().getExtraComponents()).getStats().addSpeed(addedSpeed);
+		LinkmonExtraComponents extraComponents = player.getLinkmon().getComponent(LinkmonExtraComponents.class);
+		extraComponents.getStats().addHealth(addedHealth);
+		extraComponents.getStats().addAttack(addedAttack);
+		extraComponents.getStats().addDefense(addedDefense);
+		extraComponents.getStats().addSpeed(addedSpeed);
 	}
 
 	public boolean getCryoStats(ILinkmonStats window, int slot) {

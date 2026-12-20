@@ -27,7 +27,7 @@ public class PhysicalMoveAction implements IMoveAction {
 		// TODO Auto-generated method stub
 		if(running) {
 			
-			if(player.getX() == ((OneVBattlePhysicsComponent)player.getPhysicsComponent()).getDashToX()) {
+			if(player.getX() == player.getComponent(OneVBattlePhysicsComponent.class).getDashToX()) {
 	
 				// update animation
 				if(!(animComp.getState() instanceof AnimationStateAttack))
@@ -36,26 +36,26 @@ public class PhysicalMoveAction implements IMoveAction {
 				// apply damage & return home (check attack animation has ended)
 				if(animComp.isCurrentAnimationEnded()) {
 					// apply damage
-					((OneVOneBattleComponent)target.getExtraComponents()).updateHealth();
+					target.getComponent(OneVOneBattleComponent.class).updateHealth();
 					
 					// Return home
 					animComp.setState(new AnimationStateWalk(animComp));
-					OneVBattlePhysicsComponent physicsComponent = ((OneVBattlePhysicsComponent)player.getPhysicsComponent());
+					OneVBattlePhysicsComponent physicsComponent = player.getComponent(OneVBattlePhysicsComponent.class);
 					physicsComponent.dashTo(physicsComponent.getHomeX(), (int)player.getY(), player, 20);
 					
 					// Stop updating
 					Gdx.app.log("Move", "running = false");
 					running = false;
-					((OneVOneBattleComponent)player.getExtraComponents()).setEnergy(energy);
+					player.getComponent(OneVOneBattleComponent.class).setEnergy(energy);
 					player.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.DAMAGED, target.getX()+target.getWidth()/2, target.getY()+target.getHeight()/2));
 					return false;
 				}
 			}
 		}
 		
-		else if(!running && player.getX() == ((OneVBattlePhysicsComponent)player.getPhysicsComponent()).getDashToX()) {
+		else if(!running && player.getX() == player.getComponent(OneVBattlePhysicsComponent.class).getDashToX()) {
 			Gdx.app.log("Move", "player turn = false");
-			((OneVOneBattleComponent)player.getExtraComponents()).setMoveEnded(true);
+			player.getComponent(OneVOneBattleComponent.class).setMoveEnded(true);
 		}
 		
 		return true;
@@ -71,9 +71,9 @@ public class PhysicalMoveAction implements IMoveAction {
 	public boolean start(GameObject player, GameObject target, int energy, LinkmonAnimationComponent animComp) {
 		// TODO Auto-generated method stub
 		
-		((OneVBattlePhysicsComponent)player.getPhysicsComponent()).dashTo((int)(target.getX()+(target.getWidth()*target.direction)), (int)player.getY(), player, 20);
+		player.getComponent(OneVBattlePhysicsComponent.class).dashTo((int)(target.getX()+(target.getWidth()*target.direction)), (int)player.getY(), player, 20);
 		
-		animComp = (LinkmonAnimationComponent) ((LibgdxRenderingComponent)player.getRenderer()).getAnimationComponent();
+		animComp = (LinkmonAnimationComponent) player.getComponent(LibgdxRenderingComponent.class).getAnimationComponent();
 		animComp.setState(new AnimationStateWalk(animComp));
 		
 		running = true;

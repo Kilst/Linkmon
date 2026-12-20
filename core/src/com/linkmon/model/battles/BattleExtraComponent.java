@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.linkmon.eventmanager.model.ModelEvent;
 import com.linkmon.eventmanager.model.ModelEvents;
 import com.linkmon.model.MyVector2;
+import com.linkmon.model.World;
 import com.linkmon.model.aonevonebattle.moves.OneVMove;
 import com.linkmon.model.components.IExtraComponents;
 import com.linkmon.model.gameobject.GameObject;
@@ -112,10 +113,10 @@ public class BattleExtraComponent implements IExtraComponents {
 			if(battleLinkmon.isPoisonRemoved()) {
 				setPoisoned(battleLinkmon.isPoisoned());
 				battleLinkmon.setPoisonRemoved(false);
-				((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setParticleEffect(ParticleIds.STAR, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
+				linkmon.getComponent(BattleLinkmonRenderingComponent.class).setParticleEffect(ParticleIds.STAR, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
 			}
 			else {
-				((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setParticleEffect(ParticleIds.POISONED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
+				linkmon.getComponent(BattleLinkmonRenderingComponent.class).setParticleEffect(ParticleIds.POISONED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
 				setPoisonDamageTaken(battleLinkmon.getPoisonDamageTaken());
 				setPoisonTick(battleLinkmon.getPoisonTick());
 			}
@@ -124,13 +125,13 @@ public class BattleExtraComponent implements IExtraComponents {
 		// Defend
 		if(battleLinkmon.getCurrentMove().getType() == MoveType.DEFEND) {
 			setDefending(battleLinkmon.isDefending());
-			LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) ((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent();
+			LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) linkmon.getComponent(BattleLinkmonRenderingComponent.class).getAnimationComponent();
 			linkmonAnim.setState(new AnimationStateDefend(linkmonAnim));
 			return;
 		}
 		// Poison
 		else if(battleLinkmon.getCurrentMove().getType() == MoveType.POISON) {
-			((BattleExtraComponent)getTarget().getExtraComponents()).setPoisoned(battleLinkmon.getTarget().isPoisoned());
+			linkmon.getComponent(BattleExtraComponent.class).setPoisoned(battleLinkmon.getTarget().isPoisoned());
 			status.setAttacking(true);
 		}
 		// Casting
@@ -138,24 +139,24 @@ public class BattleExtraComponent implements IExtraComponents {
 			status.setCasting(true);
 			 // Cast heal magic
 			if(battleLinkmon.getCurrentMove().getId() == MoveIds.HEAL) {
-				((BattleExtraComponent)getTarget().getExtraComponents()).setHealingTaken(battleLinkmon.getTarget().getHealingTaken());
+				linkmon.getComponent(BattleExtraComponent.class).setHealingTaken(battleLinkmon.getTarget().getHealingTaken());
 				Gdx.app.log("BattleExtraComponent", "HealingTaken: " + battleLinkmon.getTarget().getHealingTaken());
 			}
 			// Cast attack magic
 			else
-				((BattleExtraComponent)getTarget().getExtraComponents()).setDamageTaken(battleLinkmon.getTarget().getDamageTaken());
+				linkmon.getComponent(BattleExtraComponent.class).setDamageTaken(battleLinkmon.getTarget().getDamageTaken());
 		}
 		// Attack
 		else { 
 			status.setAttacking(true);
-			((BattleExtraComponent)getTarget().getExtraComponents()).setDamageTaken(battleLinkmon.getTarget().getDamageTaken());
+			linkmon.getComponent(BattleExtraComponent.class).setDamageTaken(battleLinkmon.getTarget().getDamageTaken());
 		}
 
 		// Set moveTo position, and start walkTo animation
-		LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) ((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent();
+		LinkmonAnimationComponent linkmonAnim = (LinkmonAnimationComponent) linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent();
 		MyVector2 linkmonMoveBy = new MyVector2(150*linkmon.direction, 0);
 		linkmonAnim.setState(new AnimationStateWalkTo(linkmonAnim, linkmon.getX()+linkmonMoveBy.x, linkmon.getY()+linkmonMoveBy.y, false));
-		((BattlePhysicsComponent)linkmon.getPhysicsComponent()).setMoveTo(linkmon.getX()+linkmonMoveBy.x, linkmon.getY()+linkmonMoveBy.y);
+		linkmon.getComponent(BattlePhysicsComponent.class).setMoveTo(linkmon.getX()+linkmonMoveBy.x, linkmon.getY()+linkmonMoveBy.y);
 	}
 	
 	public void setLinkmon(GameObject object) {
@@ -163,12 +164,6 @@ public class BattleExtraComponent implements IExtraComponents {
 		// Set home position
 		setStartX(linkmon.getX());
 		setStartY(linkmon.getY());
-	}
-
-	@Override
-	public void update(GameObject object) {
-		// TODO Auto-generated method stub
-		
 	}
 
 	public boolean isPlayerControlled() {
@@ -222,7 +217,7 @@ public class BattleExtraComponent implements IExtraComponents {
 		// TODO Auto-generated method stub
 		status.setDefending(defend);
 		if(defend)
-			((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setParticleEffect(ParticleIds.DEFEND, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY());
+			linkmon.getComponent(BattleLinkmonRenderingComponent.class).setParticleEffect(ParticleIds.DEFEND, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY());
 	}
 
 	public boolean isPoisoned() {
@@ -235,7 +230,7 @@ public class BattleExtraComponent implements IExtraComponents {
 		status.setPoisoned(poisoned);
 		status.setPoisonTick(1);
 		if(poisoned)
-			((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setParticleEffect(ParticleIds.POISONED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
+			linkmon.getComponent(BattleLinkmonRenderingComponent.class).setParticleEffect(ParticleIds.POISONED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
 	}
 
 	public int getPoisonTick() {
@@ -281,11 +276,11 @@ public class BattleExtraComponent implements IExtraComponents {
 		
 		if(poisonDamageTaken > 0) {
 			// Play damage particles
-			((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setParticleEffect(ParticleIds.POISONED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
+			linkmon.getComponent(BattleLinkmonRenderingComponent.class).setParticleEffect(ParticleIds.POISONED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
 			// Set damaged animation
-			((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent().setState(new AnimationStateDamaged(((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent()));
+			linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent().setState(new AnimationStateDamaged(linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent()));
 			// Set damage to renderer (we get damage text rendered if we do)
-			((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setDamage("-"+poisonDamageTaken);
+			linkmon.getComponent(BattleLinkmonRenderingComponent.class).setDamage("-"+poisonDamageTaken);
 			
 			poisonDamageTaken = 0;
 		}
@@ -320,9 +315,9 @@ public class BattleExtraComponent implements IExtraComponents {
 			// Heal particle
 			linkmon.getWorld().geteManager().notify(new ModelEvent(ModelEvents.ADD_PARTICLE_EFFECT, ParticleIds.HEAL, linkmon.getX()+(linkmon.getWidth()/2), linkmon.getY()+(linkmon.getHeight()/2)));
 			// Heal animation
-			((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent().setState(new AnimationStateHealed(((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent()));
+			linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent().setState(new AnimationStateHealed(linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent()));
 			// Heal text
-			((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setDamage("+"+healingTaken);
+			linkmon.getComponent(BattleLinkmonRenderingComponent.class).setDamage("+"+healingTaken);
 			
 			healingTaken = 0;
 		}
@@ -348,11 +343,11 @@ public class BattleExtraComponent implements IExtraComponents {
 		
 		if(damageTaken > 0) {
 			// Play damage particles
-			((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setParticleEffect(ParticleIds.DAMAGED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
+			linkmon.getComponent(BattleLinkmonRenderingComponent.class).setParticleEffect(ParticleIds.DAMAGED, linkmon.getX()+linkmon.getWidth()/2, linkmon.getY()+linkmon.getHeight()/2);
 			// Set damaged animation
-			((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent().setState(new AnimationStateDamaged(((LibgdxRenderingComponent)linkmon.getRenderer()).getAnimationComponent()));
+			linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent().setState(new AnimationStateDamaged(linkmon.getComponent(LibgdxRenderingComponent.class).getAnimationComponent()));
 			// Set damage to renderer (we get damage text rendered if we do)
-			((BattleLinkmonRenderingComponent)linkmon.getRenderer()).setDamage("-"+damageTaken);
+			linkmon.getComponent(BattleLinkmonRenderingComponent.class).setDamage("-"+damageTaken);
 			
 			damageTaken = 0;
 		}
@@ -440,5 +435,29 @@ public class BattleExtraComponent implements IExtraComponents {
 
 	public void setTargeted(boolean isTargeted) {
 		this.isTargeted = isTargeted;
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
+		// TODO Auto-generated method stub
+		
 	}
 }

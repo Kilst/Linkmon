@@ -5,6 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.linkmon.eventmanager.model.ModelEvent;
 import com.linkmon.eventmanager.model.ModelEvents;
+import com.linkmon.model.World;
 import com.linkmon.model.components.ICollisionComponent;
 import com.linkmon.model.gameobject.GameObject;
 import com.linkmon.model.gameobject.ObjectType;
@@ -21,20 +22,6 @@ public class CoinRollLinkmonPhysicsComponent extends PlayablePhysicsComponent {
 		// TODO Auto-generated constructor stub
 		
 		this.friction = 1.005f;
-	}
-	
-	@Override
-	public void update(GameObject object, List<GameObject> objects) {
-		
-		delta = (System.currentTimeMillis() - lastFrame)/10;		
-		lastFrame = System.currentTimeMillis();
-		
-		applyVelocity(object);
-		applyFriction();
-		applyGravity(object);
-		collisionTest(object, objects);
-		
-		calculateRotation(object);
 	}
 	
 	@Override
@@ -71,7 +58,12 @@ public class CoinRollLinkmonPhysicsComponent extends PlayablePhysicsComponent {
 		
 		rotation = (circumference/360)*veloX; // calculate 1 degree unit, multiply by velocity
 		// eg a 60 unit circumference would rotate 360 in 1 frame if our velocity was also 60
-		((LibgdxRenderingComponent)object.getRenderer()).getSprite().rotate(-rotation); // negative because it rotates counter-clockwise
+		object.getComponent(LibgdxRenderingComponent.class).getSprite().rotate(-rotation); // negative because it rotates counter-clockwise
 	}
-
+	
+	@Override
+	public void update(GameObject object, World world) {
+	    super.update(object, world);
+	    calculateRotation(object);
+	}
 }

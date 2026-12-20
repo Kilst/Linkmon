@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.linkmon.model.MyVector2;
+import com.linkmon.model.World;
 import com.linkmon.model.components.IPhysicsComponent;
 import com.linkmon.model.gameobject.Direction;
 import com.linkmon.model.gameobject.GameObject;
@@ -61,21 +62,7 @@ public class MovePhysicsComponent implements IPhysicsComponent {
 	}
 
 	@Override
-	public void update(GameObject object, List<GameObject> objects) {
-		// TODO Auto-generated method stub
-		if(running) {
-			if((object.getX()+object.getWidth()/2)*direction > moveX*direction) {
-				object.getWorld().removeObjectFromWorld(object);
-				running = false;
-			}
-			
-			object.direction = direction;
-			move(object);
-		}
-	}
-
-	@Override
-	public void move(GameObject object) {
+	public void move(GameObject object, World world) {
 		// TODO Auto-generated method stub
 		
 		float newX = object.getX()+(10*object.direction);
@@ -99,6 +86,38 @@ public class MovePhysicsComponent implements IPhysicsComponent {
 
 	@Override
 	public void setMoveToX(float x) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void update(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		if(running) {
+			if((object.getX()+object.getWidth()/2)*direction > moveX*direction) {
+				object.getWorld().removeObjectFromWorld(object);
+				running = false;
+			}
+			
+			object.direction = direction;
+			move(object, null);
+		}
+	}
+
+	@Override
+	public void onAddToWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void onRemoveFromWorld(GameObject object, World world) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void dispose(GameObject object) {
 		// TODO Auto-generated method stub
 		
 	}

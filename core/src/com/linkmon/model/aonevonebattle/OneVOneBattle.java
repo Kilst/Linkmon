@@ -20,6 +20,7 @@ import com.linkmon.model.gameobject.GameObject;
 import com.linkmon.model.gameobject.ObjectType;
 import com.linkmon.model.libgdx.LibgdxRenderingComponent;
 import com.linkmon.model.libgdx.LinkmonAnimationComponent;
+import com.linkmon.model.linkmon.LinkmonExtraComponents;
 import com.linkmon.model.linkmon.animations.AnimationStateIdle;
 import com.linkmon.view.particles.ParticleIds;
 
@@ -62,27 +63,30 @@ public class OneVOneBattle implements IBattles {
 		p1 = new OneVOneBattleComponent(player, eManager);
 		p2 = new OneVOneBattleComponent(opponent, eManager);
 				
-		player1 = new GameObject(player.getId(), ObjectType.LINKMON, new OneVBattleRenderingComponent(), null,
-				new OneVBattlePhysicsComponent(), p1);
-		
+		player1 = new GameObject(player.getId(), ObjectType.LINKMON);
+		player1.addComponent(new OneVBattleRenderingComponent());
+		player1.addComponent(new OneVBattlePhysicsComponent());
+		player1.addComponent(p1);
 		player1.setPosition(110, 180);
 		player1.direction = Direction.RIGHT;
 		
-		((OneVBattlePhysicsComponent)player1.getPhysicsComponent()).setHomePositions(player1);
+		player1.getComponent(OneVBattlePhysicsComponent.class).setHomePositions(player1);
 		
-		((LibgdxRenderingComponent)player1.getRenderer()).setAnimation(new LinkmonAnimationComponent(player1.getId()));
-		((LinkmonAnimationComponent) ((LibgdxRenderingComponent)player1.getRenderer()).getAnimationComponent()).setState(new AnimationStateIdle(((LinkmonAnimationComponent) ((LibgdxRenderingComponent)player1.getRenderer()).getAnimationComponent())));
+		player1.getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(player1.getId()));
+		((LinkmonAnimationComponent) player1.getComponent(LibgdxRenderingComponent.class).getAnimationComponent()).setState(new AnimationStateIdle(((LinkmonAnimationComponent) player1.getComponent(LibgdxRenderingComponent.class).getAnimationComponent())));
 		
-		player2 = new GameObject(opponent.getId(), ObjectType.LINKMON, new OneVBattleRenderingComponent(), null,
-				new OneVBattlePhysicsComponent(), p2);
+		player2 = new GameObject(opponent.getId(), ObjectType.LINKMON);
+		player2.addComponent(new OneVBattleRenderingComponent());
+		player2.addComponent(new OneVBattlePhysicsComponent());
+		player2.addComponent(p2);
 		
 		player2.setPosition(1010, 180);
 		player2.direction = Direction.LEFT;
 		
-		((OneVBattlePhysicsComponent)player2.getPhysicsComponent()).setHomePositions(player2);
+		player2.getComponent(OneVBattlePhysicsComponent.class).setHomePositions(player2);
 		
-		((LibgdxRenderingComponent)player2.getRenderer()).setAnimation(new LinkmonAnimationComponent(player2.getId()));
-		((LinkmonAnimationComponent) ((LibgdxRenderingComponent)player2.getRenderer()).getAnimationComponent()).setState(new AnimationStateIdle(((LinkmonAnimationComponent) ((LibgdxRenderingComponent)player2.getRenderer()).getAnimationComponent())));
+		player1.getComponent(LibgdxRenderingComponent.class).setAnimation(new LinkmonAnimationComponent(player2.getId()));
+		((LinkmonAnimationComponent) player1.getComponent(LibgdxRenderingComponent.class).getAnimationComponent()).setState(new AnimationStateIdle(((LinkmonAnimationComponent) player1.getComponent(LibgdxRenderingComponent.class).getAnimationComponent())));
 		
 		p1.setPlayer(player1);
 		p1.setOpponent(player2);
@@ -179,8 +183,8 @@ public class OneVOneBattle implements IBattles {
 			
 			if(p1 != null) { // Should just create things in the constructor. But the check is there because it updates before I've created the objects in setupBattle()
 				// Update battle components
-				p1.update(player1);
-				p2.update(player2);
+				p1.update(player1, world);
+				p2.update(player2, world);
 			}
 			
 			// 
