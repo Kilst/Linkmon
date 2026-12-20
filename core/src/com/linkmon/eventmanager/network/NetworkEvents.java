@@ -1,15 +1,9 @@
 package com.linkmon.eventmanager.network;
 
-public class NetworkEvents {
-//	public static final int SWAP_SCREEN = 0;
-//	public static final int SET_OPPONENT = 1;
-//	public static final int MOVE_RECEIVED = 2;
-//	public static final int CONNECTION_CLOSED = 3;
-//	public static final int UPDATE_HEALTH = 4;
-//	public static final int SERVER_WELCOME = 77;
-	
+public class NetworkEvents {	
 	
 	public static final int CONNECT_TO_SERVER = 1;
+	public static final int CONNECTED = 55;
 	public static final int SEND_MOVE = 2;
 	
 	public static final int SEARCH_FOR_OPPONENT = 3;
@@ -22,4 +16,14 @@ public class NetworkEvents {
 	public static final int RANK_UP_MESSAGE = 101;
 	public static final int SERVER_DISCONNECT_MESSAGE = 102;
 	public static final int MESSAGEBOX_SENT = 103;
+	
+	
+	
+	public static final int BATTLE_UPDATE = 201;
+	public static final int SET_OPPONENT = 22;
+	public static final int BATTLE_SETUP = 23;
+	public static final int UPDATE_GIFT_TIMER = 24;
+	public static final int RECIEVE_GIFT = 25;
+	public static final int UPDATE_HEALTH = 26;
+	public static final int WIN_LOSS = 27;
 }

@@ -14,9 +14,12 @@ import com.linkmon.eventmanager.controller.ControllerEvent;
 import com.linkmon.eventmanager.controller.ControllerEvents;
 import com.linkmon.eventmanager.messages.MessageEvent;
 import com.linkmon.eventmanager.messages.MessageEvents;
+import com.linkmon.eventmanager.screen.ScreenEvent;
+import com.linkmon.eventmanager.screen.ScreenEvents;
 import com.linkmon.eventmanager.view.ViewEvent;
 import com.linkmon.eventmanager.view.ViewEvents;
 import com.linkmon.view.screens.ScreenType;
+import com.linkmon.view.screens.widgets.messages.MessageType;
 
 public class Client {
 	
@@ -26,18 +29,24 @@ public class Client {
 	volatile public boolean sending = false;
 	public boolean connected = false;
 	
+	private String serverMessage;
+	
+	private NetworkingData data;
+	
 	private ClientListener listener;
 	
 	EventManager eManager;
 	
 	public Client(EventManager eManager) {
 		this.eManager = eManager;
+		
+		data = new NetworkingData();
 	}
 	
 	public void connect() {
 		hints = new SocketHints();
-		hints.connectTimeout = 2000;
-		hints.socketTimeout = 40000;
+//		hints.connectTimeout = 2000;
+//		hints.socketTimeout = 40000;
 		client = Gdx.net.newClientSocket(Protocol.TCP, "60.242.191.232", 5566, hints);
 		this.connected = true;
 		listener = new ClientListener(this, eManager);
@@ -48,6 +57,7 @@ public class Client {
 	public void sendPacket(Packet packet) {
 		try{
 			sending = true;
+			data.setCurrentSentPacket(packet.getPacketBytes());
 			new ClientSender(this, packet);
 		} catch (Exception e) {
 			disconnect("Send packet error!");
@@ -70,9 +80,13 @@ public class Client {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
-		eManager.notify(new MessageEvent(MessageEvents.DISCONNECTED_SERVER, message, true));
+		eManager.notify(new MessageEvent(MessageEvents.DISCONNECTED_SERVER, MessageType.NETWORK_MESSAGE, "Disconnect",  message));
 		listener = null;
-		//eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
+		Gdx.app.log("Client", "Bad Practice: calling swap screen from client disconnect()!!");
 		
+	}
+
+	public NetworkingData getData() {
+		return data;
 	}
 }

@@ -13,8 +13,9 @@ allprojects {
     apply plugin: "idea"
 
     version = '1.0'
+	
     ext {
-        appName = "linkmon2"
+        appName = "Linkmon3"
         gdxVersion = '1.7.1'
         roboVMVersion = '1.9.0'
         box2DLightsVersion = '1.4'
@@ -32,11 +33,14 @@ allprojects {
 project(":desktop") {
     apply plugin: "java"
 
-
+	sourceCompatibility = 1.7
+    targetCompatibility = 1.7
+	
     dependencies {
         compile project(":core")
         compile "com.badlogicgames.gdx:gdx-backend-lwjgl:$gdxVersion"
         compile "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+        compile "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
     }
 }
 
@@ -44,6 +48,9 @@ project(":android") {
     apply plugin: "android"
 
     configurations { natives }
+	
+	sourceCompatibility = 1.7
+    targetCompatibility = 1.7
 
     dependencies {
         compile project(":core")
@@ -51,18 +58,22 @@ project(":android") {
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
+        compile "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+        natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-armeabi"
+        natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-armeabi-v7a"
+        natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-x86"
     }
 }
 
 project(":core") {
     apply plugin: "java"
 
-
     dependencies {
         compile "com.badlogicgames.gdx:gdx:$gdxVersion"
+        compile "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
     }
 }
 
-tasks.eclipse.doLast {
-    delete ".project"
-}
+// tasks.eclipse.doLast {
+//     delete ".project"
+// }

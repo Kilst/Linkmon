@@ -1,74 +1,128 @@
 package com.linkmon.view.screens;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
-import com.linkmon.controller.ScreenController;
 import com.linkmon.eventmanager.EventManager;
-import com.linkmon.eventmanager.controller.ControllerEvent;
-import com.linkmon.eventmanager.controller.ControllerEvents;
+import com.linkmon.eventmanager.screen.ScreenEvent;
+import com.linkmon.eventmanager.screen.ScreenEvents;
 import com.linkmon.helpers.ResourceLoader;
-import com.linkmon.model.gameobject.items.Food;
-import com.linkmon.model.gameobject.items.Item;
-import com.linkmon.view.WorldRenderer;
-import com.linkmon.view.screens.interfaces.IItems;
+import com.linkmon.model.items.ItemType;
+import com.linkmon.view.UIRenderer;
 import com.linkmon.view.screens.interfaces.IPlayerItems;
-import com.linkmon.view.screens.widgets.ItemButton;
+import com.linkmon.view.screens.widgets.ISelectable;
+import com.linkmon.view.screens.widgets.ItemBox;
+import com.linkmon.view.screens.widgets.SelectableItemButton;
+import com.linkmon.view.screens.widgets.SelectionTable;
 
 public class ItemWindow implements Screen, IPlayerItems {
 	
-	private Table container;
+	private Image backgroundImage;
+	private Table rootTable;
 	private Table table;
+	private Table tableUse;
+	private SelectionTable tableItems;
 	private Group uiGroup;
-	private List<ItemButton> items;
 
+	private ISelectable selectedItem;
 	
 	private Button backButton;
+	private Button useButton;
+	private ItemBox itemBox;
+	private Label itemText;
 	
 	private EventManager eManager;
 	
-	private ScreenController screenController;
+	private Skin skin2;
 	
-	public ItemWindow(Group group, ScreenController screenController, EventManager eManager) {
+	private Skin skin;
+	
+	public ItemWindow(Group group, EventManager eManager) {
+		
 		this.eManager = eManager;
-		this.screenController = screenController;
-		Skin skin = new Skin(Gdx.files.internal("Skins/uiskin.json"));
+		
 		uiGroup = group;
-		container = new Table(skin);
-		container.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-		container.setBackground(skin.getDrawable("default-rect"));
 		
-		Image image = new Image(new TextureRegion(new Texture(Gdx.files.internal("medicineButton.png"))));
+		skin = new Skin(Gdx.files.internal("Skins/uiskin.json"));
+		skin2 = new Skin();
+		TextureAtlas uiAtlas = ResourceLoader.assetManager.get(ResourceLoader.UIAtlas, TextureAtlas.class);
+		skin2.addRegions(uiAtlas);
+		
+		TextButtonStyle buttonStyle = new TextButtonStyle();
+		
+		buttonStyle.checked = skin2.getDrawable("button");
+		buttonStyle.down = skin2.getDrawable("button");
+		buttonStyle.up = skin2.getDrawable("button");
+		buttonStyle.font = skin.getFont("default-font");
+		
+		// Create Window Elements
+		
+		backgroundImage = new Image(skin2.getDrawable("shopBackground"));
+		backgroundImage.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+		
+		rootTable = new Table();
+		rootTable.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+		
+		Table heading = new Table();
+		heading.setBackground(skin2.getDrawable("title"));
+		heading.setSize(250, 136);
+		Label title = new Label("ITEMS", skin);
+		title.setFontScale(1.1f);
+		heading.add(title).padBottom(15);
+		heading.setPosition((Gdx.graphics.getWidth()/2)-heading.getWidth()/2, Gdx.graphics.getHeight()-heading.getHeight());
+		
+		table = new Table();
+		table.setBackground(skin2.getDrawable("newContainer"));
+		
+		tableUse = new Table();
+		tableUse.setBackground(skin2.getDrawable("tableNoHeading"));
+		
+		tableItems = new SelectionTable();
+		tableItems.setBackground(skin2.getDrawable("tableNoHeading"));
+		
+		backButton = new TextButton("Back", buttonStyle);
+		
+		useButton = new TextButton("Use", buttonStyle);
+		
+		itemBox = new ItemBox();
+		itemText = new Label("Item Name",skin);
 		
 		
-		table = new Table(skin);
-		table.setBackground(skin.getDrawable("default-rect"));
+		// Build Window Layout
 		
-		items = new ArrayList<ItemButton>();
+		table.add(heading).expandX().colspan(2).padTop(-100*UIRenderer.scaleY);
+		table.row();
 		
-		TextureRegionDrawable back = new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("backButton.png"))));
-		backButton = new ImageButton(back);
+		tableUse.add(itemBox).expand().size(150*UIRenderer.scaleX, 150*UIRenderer.scaleX);
+		tableUse.row();
+		tableUse.add(itemText).expand();
+		tableUse.row();
+		tableUse.add(useButton).expand().align(Align.bottom).pad(5*UIRenderer.scaleXY);
 		
-		container.add(image);
-		container.row();
-		container.add(table).size(Gdx.graphics.getWidth()/1.2f, Gdx.graphics.getHeight()/1.4f*WorldRenderer.scaleY);
-		container.row();
-		container.add(backButton).align(Align.right).size(128*WorldRenderer.scaleX, 64*WorldRenderer.scaleY);
+		table.add(tableUse).width(200f*UIRenderer.scaleX).expandY().fill().padLeft(20*UIRenderer.scaleXY).padRight(20*UIRenderer.scaleXY);
+		table.add(tableItems).expand().fill().padLeft(20*UIRenderer.scaleXY).padRight(20*UIRenderer.scaleXY);
+		tableItems.align(Align.top);
+		table.row();
+		table.add(backButton).expandX().colspan(2).padTop(20).padBottom(-55).padRight(-45).align(Align.bottomRight);
+		
+		
+		rootTable.add(table).expand().fill();
+		
 		addListeners();
+		
+		// Get all Player items and add to tableItems
+		eManager.notify(new ScreenEvent(ScreenEvents.GET_PLAYER_ITEMS, ItemType.ALL, this));
 	}
 	
 	private void addListeners() {
@@ -76,23 +130,50 @@ public class ItemWindow implements Screen, IPlayerItems {
 		backButton.addListener(new ClickListener(){
             @Override 
             public void clicked(InputEvent event, float x, float y){
-            	eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
+            	eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.MENU_SCREEN));
             }
 		});
+		
+		useButton.addListener(new ClickListener(){
+            @Override 
+            public void clicked(InputEvent event, float x, float y){
+            	if(selectedItem != null) {
+            		useItem();
+            	}
+            }
+		});
+	}
+	
+	private void useItem() {
+		// Use item
+		eManager.notify(new ScreenEvent(ScreenEvents.USE_ITEM, ((SelectableItemButton)selectedItem).getItemId()));
+		// Reset itemstable and usetable labels
+		selectedItem = null;
+		tableItems.reset(); // Overridden method
+		itemBox.addItemImage(null);
+		itemText.setText("");
+		// Rebuild ItemsTable
+		//eManager.notify(new ScreenEvent(ScreenEvents.GET_PLAYER_ITEMS, ItemType.ALL, this));
+	
+		
+		eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
 	}
 
 	@Override
 	public void show() {
 		// TODO Auto-generated method stub
-		screenController.updateWindow(this);
-		uiGroup.addActor(container);
-		uiGroup.toFront();
+		uiGroup.addActor(backgroundImage);
+		uiGroup.addActor(rootTable);
 	}
 
 	@Override
 	public void render(float delta) {
 		// TODO Auto-generated method stub
-		
+		if(tableItems.isUpdated()) {
+			selectedItem = tableItems.getSelectedItem();
+			itemBox.addItemImage(ResourceLoader.getItemRegionFromId(((SelectableItemButton)selectedItem).getItemId()));
+			itemText.setText(((SelectableItemButton)selectedItem).getItemName());
+		}
 	}
 
 	@Override
@@ -116,7 +197,8 @@ public class ItemWindow implements Screen, IPlayerItems {
 	@Override
 	public void hide() {
 		// TODO Auto-generated method stub
-		container.remove();
+		rootTable.remove();
+		backgroundImage.remove();
 	}
 
 	@Override
@@ -126,22 +208,10 @@ public class ItemWindow implements Screen, IPlayerItems {
 	}
 
 	@Override
-	public void getPlayerItems(List<Item> itemList) {
+	public void addPlayerItem(int id, String name, int quantity, int price, int type, String itemText) {
 		// TODO Auto-generated method stub
-		for(Item item : itemList) {
-			if (!items.contains(item) && item.getClass() != Food.class) {
-				TextureRegion region = ResourceLoader.getItemRegionFromId(item.getId());
-				ItemButton itemButton = new ItemButton(new TextureRegionDrawable(region), eManager, item, this);
-				items.add(itemButton);
-				table.addActor(itemButton);
-			}
-		}
-	}
-
-	@Override
-	public void setSelectedItem(Item item) {
-		// TODO Auto-generated method stub
-		
+		SelectableItemButton item = new SelectableItemButton(id, name, quantity, price, type, itemText, tableItems, uiGroup);
+		tableItems.addItem(item);
 	}
 
 }

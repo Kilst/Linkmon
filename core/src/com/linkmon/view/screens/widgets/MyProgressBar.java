@@ -1,58 +1,59 @@
 package com.linkmon.view.screens.widgets;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.NinePatch;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.linkmon.view.WorldRenderer;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
 
-public class MyProgressBar extends Actor {
+public class MyProgressBar extends Table {
 	
-	private NinePatch empty;
-    private NinePatch full;
+    private Image full;
     
-    private float width;
-    private float height;
-    
-    private float alignment;
+    private final int patchNinePixelPad = 3;
     
     private float progress;
-    private int targetProgress;
+    private float targetProgress;
     
-    public MyProgressBar(float width, float height) {
-    	empty = new NinePatch(new Texture(Gdx.files.internal("loadingBarEmpty.png")), 8, 8, 8, 8);
-        full = new NinePatch(new Texture(Gdx.files.internal("loadingBarFull.png")), 8, 8, 8, 8);
-        progress = 100;
-        targetProgress = 100;
-        this.width = width;
-        this.height = height;
+    private boolean updated = false;
+    
+    public MyProgressBar(Skin skin, int progress, int targetProgress) {
+    	this.setBackground(skin.getDrawable("progressBarBorder"));
+        full = new Image(skin.getDrawable("progressBarFill"));
+        this.progress = progress;
+        this.targetProgress = targetProgress;
         
-        alignment = 0;
+        this.add(full).expand().fillY().align(Align.left);
     }
     
-    public void update(int targetProgress) {
+    public void update(int progress) {
+    	this.progress = progress;
+    	updated = true;
+    }
+    
+    public void setTarget(int targetProgress) {
     	this.targetProgress = targetProgress;
+    	updated = true;
     }
     
-    public void alignMiddle(int widgetHeight) {
-    	alignment = (widgetHeight - height)/2;
+    @Override
+    public void draw(Batch batch, float alpha){
+    	super.draw(batch, alpha);
+    	
+    	// Have to update here as the table doesn't get its width until after Screen.show() is finished (so there is no place to
+    	// update it in the screen without resorting to the same idea, except on every screen it is used)
+    	if(updated) {
+    		full.setWidth(((progress/targetProgress)*(this.getWidth()-patchNinePixelPad*2)));
+    		Gdx.app.log("MyProgressBar", "Total Width: " + (this.getWidth()-patchNinePixelPad*2));
+    		Gdx.app.log("MyProgressBar", "Width: " + ((progress/targetProgress)*(this.getWidth()-patchNinePixelPad*2)));
+    		Gdx.app.log("MyProgressBar", "Progress: " + progress + "  Target: " + targetProgress);
+    		updated = false;
+    	}
     }
-    
-	@Override
-	public void draw(Batch batch, float alpha){
-		if(progress > targetProgress)
-			progress-=0.25f;
-		else
-			if(progress < targetProgress)
-				progress+=1f;
-		if(progress < 95 && progress > 30)
-			batch.setColor(1, 1, 0.1f, 1);
-		else if(progress <= 30)
-			batch.setColor(1, 0, 0, 1);
-		if(progress > 0)
-			full.draw(batch, this.getX()+10*WorldRenderer.scaleXY, this.getY()+alignment*WorldRenderer.scaleXY, (progress*(width/115))*WorldRenderer.scaleXY, height*WorldRenderer.scaleXY);
-		batch.setColor(1, 1, 1, 1);
-		empty.draw(batch, this.getX(), this.getY()+alignment*WorldRenderer.scaleY, width*WorldRenderer.scaleXY, height*WorldRenderer.scaleXY);
+
+	public float getProgress() {
+		// TODO Auto-generated method stub
+		return progress;
 	}
 }

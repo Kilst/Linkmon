@@ -1,40 +1,111 @@
 package com.linkmon.controller;
 
-import com.linkmon.eventmanager.EventManager;
-import com.linkmon.eventmanager.controller.ControllerEvent;
-import com.linkmon.eventmanager.controller.ControllerEvents;
-import com.linkmon.eventmanager.controller.ControllerListener;
-import com.linkmon.model.World;
+import java.util.Random;
 
-public class WorldController implements ControllerListener {
+import com.linkmon.eventmanager.EventManager;
+import com.linkmon.eventmanager.screen.ScreenEvent;
+import com.linkmon.eventmanager.screen.ScreenEvents;
+import com.linkmon.eventmanager.screen.ScreenListener;
+import com.linkmon.helpers.Timer;
+import com.linkmon.model.World;
+import com.linkmon.model.WorldRenderingComponent;
+import com.linkmon.model.battles.BattleWorld;
+import com.linkmon.model.gameobject.GameObject;
+import com.linkmon.model.gameobject.ObjectFactory;
+import com.linkmon.model.gameobject.ObjectId;
+import com.linkmon.view.screens.DebuggingScreen;
+
+public class WorldController implements ScreenListener {
 	
+	private World gameWorld;
 	
 	private World world;
+	
 	private EventManager eManager;
 	
-	public WorldController(EventManager eManager, World world) {
+	public WorldController(World world, EventManager eManager) {
 		this.eManager = eManager;
-		this.eManager.addControllerListener(this);
+		gameWorld = world;
+		gameWorld.setActive(true);
 		this.world = world;
 	}
 	
-	private void swapLight() {
+	public void update() {
+		
+		gameWorld.update();
+		
+		if(world.isUpdating() && world != gameWorld)
+			world.update();
+	}
+	
+	public World getWorld() {
+		return world;
+	}
+	
+	public void swapLight() {
 		if(world.isLightOn())
-			world.setLight(false);
+			world.setLightOn(false);
 		else
-			world.setLight(true);
+			world.setLightOn(true);
+	}
+	
+	private void setBattleWorld() {
+		world = new BattleWorld(eManager, 1280, 720);
+		world.addRenderer(new WorldRenderingComponent(world, "battleBackground"));
+		((WorldRenderingComponent)world.getRenderer()).setBackground();
+		gameWorld.setActive(false);
+	}
+	
+	private void setGameWorld() {
+		world = gameWorld;
+		gameWorld.setActive(true);
+	}
+	
+	private void setMiniGameWorld() {
+		world = gameWorld;
 	}
 
 	@Override
-	public boolean onNotify(ControllerEvent event) {
+	public boolean onNotify(ScreenEvent event) {
 		// TODO Auto-generated method stub
 		switch(event.eventId) {
-			case(ControllerEvents.LIGHT_SWAP): {
+			case(ScreenEvents.LIGHT_SWAP): {
 				swapLight();
-				break;
+				return false;
+			}
+			case(ScreenEvents.DEBUGGING): {
+				((DebuggingScreen)event.screen).updateObjectCount(world.getObjects().size());
+				return false;
+			}
+			case(ScreenEvents.START_LOCAL_BATTLE): {
+				setBattleWorld();
+				return false;
+			}
+			case(ScreenEvents.RETURN_TO_MAIN_GAME): {
+				setGameWorld();
+				return false;
+			}
+			case(ScreenEvents.DEBUGGING_SPAWNER): {
+				//startObjectSpawner();
+//				if(objectSpawner != null) {
+//					stopObjectSpawner();
+//					objectSpawner = null;
+//				}
+				return false;
 			}
 		}
 		return false;
+	}
+
+	public World getGameWorld() {
+		// TODO Auto-generated method stub
+		return gameWorld;
+	}
+
+	public void setWorld(World world) {
+		// TODO Auto-generated method stub
+		this.world = world;
+		gameWorld.setActive(false);
 	}
 
 }

@@ -1,79 +1,176 @@
 package com.linkmon.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.badlogic.gdx.Gdx;
 import com.linkmon.eventmanager.EventManager;
-import com.linkmon.eventmanager.view.ViewEvent;
-import com.linkmon.eventmanager.view.ViewEvents;
-import com.linkmon.model.gameobject.linkmon.BattleLinkmon;
-import com.linkmon.model.gameobject.linkmon.Linkmon;
+import com.linkmon.model.components.IRenderingComponent;
+import com.linkmon.model.components.InputComponent;
+import com.linkmon.model.gameobject.GameObject;
 
 public class World {
 	
+	private GameContext context;
+	
+	private List<GameObject> objects;
+	
+	// These queues are needed incase 2+ objects are removed/added on the same frame
+	private List<GameObject> objectQueueAdd;
+	private List<GameObject> objectQueueRemove;
+	
+	IRenderingComponent renderer;
+	
+	EventManager eManager;
+	
+	private boolean isActive = true;
+	
+	private float width;
+	private float height;
+	
 	private boolean isLightOn = true;
 	
-	private final float width;
-	private final float height;
+	private boolean isUpdating = true;
 	
-	public final float scaleX;
-	public final float scaleY;
+	private boolean pendingDispose = false;
 	
-	public OnlineBattle onlineBattle;
-	
-	private EventManager eManager;
-	
-	private Linkmon linkmon;
-	
-	public World(float screenWidth, float screenHeight, EventManager eManager) {
+	public World(EventManager eManager, float width, float height) {
+		
 		this.eManager = eManager;
 		
-		this.width = screenWidth;
-		this.height = screenHeight;
+		this.setWidth(width);
+		this.setHeight(height);
 		
-		scaleX = width/640;
-		scaleY = height/480;
+		objects = new ArrayList<GameObject>();
+		objectQueueAdd = new ArrayList<GameObject>();
+		objectQueueRemove = new ArrayList<GameObject>();
 	}
 	
-	public World(float screenWidth, float screenHeight, boolean loadSave) {
-		this.width = screenWidth;
-		this.height = screenHeight;
+	public void setGameContext(GameContext context) {
+		this.context = context;
+	}
+	
+	public GameContext getGameContext() {
+		return context;
+	}
+	
+	public void addRenderer(IRenderingComponent renderer) {
+		this.renderer = renderer;
+	}
+	
+	public void addObjectToWorld(GameObject object) {
+		if(!objects.contains(object)) {
+			objectQueueAdd.add(object);
+			
+		}
+	}
+	
+	public void removeObjectFromWorld(GameObject object) {
+		if(objects.contains(object)) {
+			objectQueueRemove.add(object);
+			Gdx.app.log("World", "Removed!");
+		}
+	}
+	
+	protected void updateQueues() {
+		for(GameObject object : objectQueueRemove) {
+			objects.remove(object);
+			object.onRemoveFromWorld(object, this);
+			object.addWorld(null);
+		}
+		objectQueueRemove.clear();
 		
-		scaleX = width/640;
-		scaleY = height/480;
-		
-		// Get player and linkmon from json
+		for(GameObject object : objectQueueAdd) {
+			objects.add(object);
+			object.addWorld(this);
+			object.onAddToWorld(object, this);
+			Gdx.app.log("World", "Object added: " + object.getName());
+		}
+		objectQueueAdd.clear();
 	}
 	
 	public void update() {
-		linkmon.update();
+		
+		updateQueues();
+		if(pendingDispose) {
+			dispose();
+			return;
+		}
+		
+		for(GameObject object : objects) {
+			object.update(this);
+		}
 	}
-	
-//	public OnlineBattle createOnlineBattle(BattleLinkmon player, BattleLinkmon opponent) {
-//		onlineBattle = new OnlineBattle(player, opponent, this.eManager);
-//		return onlineBattle;
-//	}
+
+	public List<GameObject> getObjects() {
+		// TODO Auto-generated method stub
+		//return Collections.unmodifiableList(objects);   WE WANt thiS one
+		return objects;
+	}
+
+	public EventManager geteManager() {
+		// TODO Auto-generated method stub
+		return eManager;
+	}
 
 	public float getWidth() {
 		return width;
+	}
+
+	public void setWidth(float width) {
+		this.width = width;
 	}
 
 	public float getHeight() {
 		return height;
 	}
 
+	public void setHeight(float height) {
+		this.height = height;
+	}
+
 	public boolean isLightOn() {
 		return isLightOn;
 	}
 
-	public void setLight(boolean swap) {
-		isLightOn = swap;
-		eManager.notify(new ViewEvent(ViewEvents.UPDATE_LIGHT, isLightOn));
+	public void setLightOn(boolean isLightOn) {
+		this.isLightOn = isLightOn;
 	}
 
-	public Linkmon getLinkmon() {
-		return linkmon;
+	public IRenderingComponent getRenderer() {
+		// TODO Auto-generated method stub
+		return renderer;
 	}
 
-	public void addLinkmonToWorld(Linkmon linkmon) {
-		this.linkmon = linkmon;
-		this.linkmon.addedToWorld(this);
+	public void setActive(boolean active) {
+		// TODO Auto-generated method stub
+		isActive = active;
+	}
+	
+	public boolean getActive() {
+		// TODO Auto-generated method stub
+		return isActive;
+	}
+	
+	public void setUpdating(boolean updating) {
+		isUpdating = updating;
+	}
+	
+	public boolean isUpdating() {
+		return isUpdating;
+	}
+	
+	public void dispose() {
+		if(objectQueueAdd.isEmpty()	&& objectQueueRemove.isEmpty()) {
+			for(GameObject object : objects) {
+				object.dispose(object);
+			}
+			objects.clear();
+			pendingDispose = false;
+		}
+		else {
+			// Skip this frame, as there are currently objects in the add/remove queues. These mwill be removed onS next WSframe
+			pendingDispose = true;
+		}
 	}
 }

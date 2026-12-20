@@ -1,8 +1,8 @@
 package com.linkmon.eventmanager.network;
 
 import com.linkmon.eventmanager.GameEvent;
-import com.linkmon.model.gameobject.linkmon.BattleLinkmon;
-import com.linkmon.model.gameobject.linkmon.Move;
+import com.linkmon.model.battles.BattleLinkmon;
+import com.linkmon.model.linkmon.Move;
 
 public class NetworkEvent extends GameEvent {
 	
@@ -10,9 +10,13 @@ public class NetworkEvent extends GameEvent {
 	public Move move;
 	public int myHealth;
 	public int oppHealth;
+	public int myEnergy;
+	public int oppEnergy;
 	public String serverWelcome;
 	
-	public int screen;
+	public int value;
+	public int[] values;
+	public boolean status;
 	
 	public NetworkEvent(int eventId, BattleLinkmon battleLinkmon) {
 		super(eventId);
@@ -26,11 +30,13 @@ public class NetworkEvent extends GameEvent {
 		this.move = move;
 	}
 	
-	public NetworkEvent(int eventId, int myHealth, int oppHealth) {
+	public NetworkEvent(int eventId, int myNewHealth, int myEnergy, int oppNewHealth, int oppEnergy) {
 		super(eventId);
 		// TODO Auto-generated constructor stub
-		this.myHealth = myHealth;
-		this.oppHealth = oppHealth;
+		this.myHealth = myNewHealth;
+		this.oppHealth = oppNewHealth;
+		this.myEnergy = myEnergy;
+		this.oppEnergy = oppEnergy;
 	}
 
 	public NetworkEvent(int eventId) {
@@ -44,9 +50,21 @@ public class NetworkEvent extends GameEvent {
 		serverWelcome = welcome;
 	}
 
-	public NetworkEvent(int eventId, int screen) {
+	public NetworkEvent(int eventId, int value) {
 		super(eventId);
 		// TODO Auto-generated constructor stub
-		this.screen = screen;
+		this.value = value;
+	}
+	
+	public NetworkEvent(int eventId, int[] values) {
+		super(eventId);
+		// TODO Auto-generated constructor stub
+		this.values = values;
+	}
+	
+	public NetworkEvent(int eventId, boolean status) {
+		super(eventId);
+		// TODO Auto-generated constructor stub
+		this.status = status;
 	}
 }

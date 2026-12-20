@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.linkmon.model.linkmon.LinkmonStatusComponentTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-08-24T04:24:19" hostname="LT-4Steven" time="0.021">
+  <properties/>
+  <testcase name="hungerCannotGoBelowZero" classname="com.linkmon.model.linkmon.LinkmonStatusComponentTest" time="0.019"/>
+  <testcase name="linkmonIsNotHungryAtThreshold" classname="com.linkmon.model.linkmon.LinkmonStatusComponentTest" time="0.001"/>
+  <testcase name="linkmonIsHungryBelowThreshold" classname="com.linkmon.model.linkmon.LinkmonStatusComponentTest" time="0.0"/>
+  <testcase name="hungerCannotGoAboveOneHundred" classname="com.linkmon.model.linkmon.LinkmonStatusComponentTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
