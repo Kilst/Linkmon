@@ -1,0 +1,55 @@
+package com.linkmon.model.aonevonebattle;
+
+/* JADX INFO: loaded from: classes.dex */
+public class OpponentId {
+    public static final int levelEight = 107;
+    public static final int levelEightFour = 31;
+    public static final int levelEightOne = 28;
+    public static final int levelEightThree = 30;
+    public static final int levelEightTwo = 29;
+    public static final int levelFive = 104;
+    public static final int levelFiveFour = 19;
+    public static final int levelFiveOne = 16;
+    public static final int levelFiveThree = 18;
+    public static final int levelFiveTwo = 17;
+    public static final int levelFour = 103;
+    public static final int levelFourFour = 15;
+    public static final int levelFourOne = 12;
+    public static final int levelFourThree = 14;
+    public static final int levelFourTwo = 13;
+    public static final int levelNine = 108;
+    public static final int levelNineFour = 35;
+    public static final int levelNineOne = 32;
+    public static final int levelNineThree = 34;
+    public static final int levelNineTwo = 33;
+    public static final int levelOne = 100;
+    public static final int levelOneFour = 3;
+    public static final int levelOneOne = 0;
+    public static final int levelOneThree = 2;
+    public static final int levelOneTwo = 1;
+    public static final int levelSeven = 106;
+    public static final int levelSevenFour = 27;
+    public static final int levelSevenOne = 24;
+    public static final int levelSevenThree = 26;
+    public static final int levelSevenTwo = 25;
+    public static final int levelSix = 105;
+    public static final int levelSixFour = 23;
+    public static final int levelSixOne = 20;
+    public static final int levelSixThree = 22;
+    public static final int levelSixTwo = 21;
+    public static final int levelTen = 109;
+    public static final int levelTenFour = 39;
+    public static final int levelTenOne = 36;
+    public static final int levelTenThree = 38;
+    public static final int levelTenTwo = 37;
+    public static final int levelThree = 102;
+    public static final int levelThreeFour = 11;
+    public static final int levelThreeOne = 8;
+    public static final int levelThreeThree = 10;
+    public static final int levelThreeTwo = 9;
+    public static final int levelTwo = 101;
+    public static final int levelTwoFour = 7;
+    public static final int levelTwoOne = 4;
+    public static final int levelTwoThree = 6;
+    public static final int levelTwoTwo = 5;
+}
