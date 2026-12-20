@@ -1,7 +1,7 @@
 package com.linkmon.view.screens.interfaces;
 
-import com.linkmon.model.battles.BattleLinkmon;
+import com.linkmon.model.gameobject.linkmon.BattleLinkmon;
 
-public interface IPlayableLinkmons extends MyScreen {
+public interface IPlayableLinkmons {
 	public void updatePlayableLinkmons(BattleLinkmon linkmon1, BattleLinkmon linkmon2);
 }

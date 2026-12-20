@@ -1,169 +1,145 @@
 package com.linkmon.controller;
 
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
-import com.linkmon.eventmanager.screen.ScreenEvent;
-import com.linkmon.eventmanager.screen.ScreenEvents;
-import com.linkmon.eventmanager.screen.ScreenListener;
-import com.linkmon.model.aonevonebattle.moves.MoveFactory;
-import com.linkmon.model.aonevonebattle.moves.OneVMove;
-import com.linkmon.model.gameobject.GameObject;
-import com.linkmon.model.linkmon.LinkmonExtraComponents;
-import com.linkmon.model.linkmon.LinkmonMoveComponent;
-import com.linkmon.model.linkmon.LinkmonStatsComponent;
-import com.linkmon.model.linkmon.LinkmonStatusComponent;
-import com.linkmon.model.linkmon.Move;
-import com.linkmon.model.linkmon.MoveSlot;
-import com.linkmon.view.screens.DebuggingScreen;
-import com.linkmon.view.screens.interfaces.ILinkmonAddedStats;
-import com.linkmon.view.screens.interfaces.ILinkmonStats;
-import com.linkmon.view.screens.interfaces.IMovesScreen;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.linkmon.eventmanager.EventManager;
+import com.linkmon.eventmanager.controller.ControllerEvent;
+import com.linkmon.eventmanager.controller.ControllerEvents;
+import com.linkmon.eventmanager.controller.ControllerListener;
+import com.linkmon.eventmanager.view.ViewEvent;
+import com.linkmon.eventmanager.view.ViewEvents;
+import com.linkmon.model.gameobject.linkmon.BirthDate;
+import com.linkmon.model.gameobject.linkmon.Linkmon;
+import com.linkmon.model.gameobject.linkmon.LinkmonStats;
+import com.linkmon.model.gameobject.poop.Poop;
+import com.linkmon.view.GameSprite;
+import com.linkmon.view.PoopSprite;
 
-public class LinkmonController implements ScreenListener {
+public class LinkmonController implements ControllerListener {
 	
-	private GameObject linkmon;
+	private Linkmon linkmon;
+	private EventManager eManager;
 	
-	public LinkmonController(GameObject linkmon) {
+	private LinkmonTimersController timersController;
+	
+	public LinkmonController(Linkmon linkmon, EventManager eManager) {
+		this.eManager = eManager;
+		this.eManager.addControllerListener(this);
 		this.linkmon = linkmon;
-	}
-	
-	// Screen Updates
-	
-	public void getLinkmonAddedStats(ILinkmonAddedStats window) {
-		LinkmonStatsComponent stats = (linkmon.getComponent(LinkmonExtraComponents.class)).getStats();
-		window.getAddedStats(
-				stats.getAddedHealth(),
-				stats.getAddedAttack(),
-				stats.getAddedDefense(),
-				stats.getAddedSpeed()
-				);
-	}
-	
-	public void getLinkmonMoves(IMovesScreen window) {
-		LinkmonMoveComponent moves = (linkmon.getComponent(LinkmonExtraComponents.class)).getMoves();
 		
-		OneVMove move1 = MoveFactory.getMoveFromId(moves.getMove1());
-		OneVMove move2 = MoveFactory.getMoveFromId(moves.getMove2());
-		OneVMove move3 = MoveFactory.getMoveFromId(moves.getMove3());
-		
-		window.setLinkmonMoves(move1.getId(), move1.getName(), move1.getType(), 0, move1.getDamage(),
-				0, move1.getEnergy(), move1.getStatusEffect().toString());
-		window.setLinkmonMoves(move2.getId(), move2.getName(), move2.getType(), 0, move2.getDamage(),
-				0, move2.getEnergy(), move2.getStatusEffect().toString());
-		window.setLinkmonMoves(move3.getId(), move3.getName(), move3.getType(), 0, move3.getDamage(),
-				0, move3.getEnergy(), move3.getStatusEffect().toString());
+		//timersController = new LinkmonTimersController(linkmon, eManager);
 	}
 	
-	public void getChoosableMoves(IMovesScreen window, float id) {
-		for(int i = 0; i < 206; i++) {
-			OneVMove move = MoveFactory.getMoveFromId(i);
-			if(move != null) {
-				window.setChoosableMoves(move.getId(), move.getName(), move.getType(), 0, move.getDamage(),
-						0, move.getEnergy(), move.getStatusEffect().toString());
-			}
+	public void update() {
+		//timersController.update();
+	}
+	
+	public void updateStats(int health, int attack, int defense, int speed) {
+		
+	}
+	
+	public void feed(int foodId) {
+		
+	}
+	
+	public void train(int statId) {
+		switch(statId) {
+		
 		}
 	}
-	
-	public void getChoosableMoves(IMovesScreen window, int slot) {
 
-		Gdx.app.log("LINKMONCONTROLLER", "Getting Moves");
-		
-		for(int i = 300; i < 320; i++) {
-			OneVMove move = MoveFactory.getMoveFromId(i);
-			if(move != null) {
-				window.setChoosableMoves(move.getId(), move.getName(), move.getType(), 0, move.getDamage(), 0, move.getEnergy(), move.getStatusEffect().toString());
-			}
-		}
-		
-		return;
-		
-//		LinkmonMoveComponent moves = ((LinkmonExtraComponents)linkmon.getExtraComponents()).getMoves();
-//
-//		if(slot == MoveSlot.BASIC) {
-//			for(int i = 10; i < 17; i++) {
-//				Gdx.app.log("LINKMONCONTROLLER", "Getting Basic Moves");
-//				Move move = MoveFactory.getMoveFromId(i);
-//				if(move.getId() != moves.getBasicAttack().getId()) {
-//					window.setChoosableMoves(move.getId(), move.getName(), move.getElementalType(), move.getSlot(), move.getDamage(),
-//							move.getIgnoreDamage(), move.getEnergy());
-//				}
-//			}
-//		}
-//		
-//		else if(slot == MoveSlot.MEDIUM) {
-//			for(int i = 101; i < 111; i++) {
-//				Gdx.app.log("LINKMONCONTROLLER", "Getting Medium Moves");
-//				Move move = MoveFactory.getMoveFromId(i);
-//				if(move.getId() != moves.getMediumAttack1().getId() && move.getId() != moves.getMediumAttack2().getId()) {
-//					window.setChoosableMoves(move.getId(), move.getName(), move.getElementalType(), move.getSlot(), move.getDamage(),
-//							move.getIgnoreDamage(), move.getEnergy());
-//				}
-//			}
-//		}
-//		
-//		else if(slot == MoveSlot.SPECIAL) {
-//			for(int i = 201; i < 206; i++) {
-//				Gdx.app.log("LINKMONCONTROLLER", "Getting Special Moves");
-//				Move move = MoveFactory.getMoveFromId(i);
-//				if(move.getId() != moves.getSpecialAttack().getId()) {
-//					window.setChoosableMoves(move.getId(), move.getName(), move.getElementalType(), move.getSlot(), move.getDamage(),
-//							move.getIgnoreDamage(), move.getEnergy());
-//				}
-//			}
-//		}
+	public int getHungerLevel() {
+		// TODO Auto-generated method stub
+		return linkmon.getHungerLevel();
+	}
+
+	public int getMove1() {
+		// TODO Auto-generated method stub
+		return linkmon.getMove1();
 	}
 	
-	public void swapMove(int oldMove, int newMove) {
-		LinkmonMoveComponent moves = (linkmon.getComponent(LinkmonExtraComponents.class)).getMoves();
-		moves.swapMove(oldMove, newMove);
+	public int getMove2() {
+		// TODO Auto-generated method stub
+		return linkmon.getMove2();
 	}
-	
-	public void getLinkmonStats(ILinkmonStats window) {
-		LinkmonStatsComponent stats = (linkmon.getComponent(LinkmonExtraComponents.class)).getStats();
-		LinkmonStatusComponent status = (linkmon.getComponent(LinkmonExtraComponents.class)).getStatus();
-		window.getLinkmonStats(
-				linkmon.getId(),
-				stats.getHealth(),
-				stats.getAttack(),
-				stats.getDefense(),
-				stats.getSpeed(),
-				status.getCareMistakes(),
-				status.getBirthDate(),
-				stats.getRank()
-				);
+
+	public void updateLinkmonStats() {
+		// TODO Auto-generated method stub
+		//linkmon.updateStats();
+	}
+
+	public int getCurrentAnimation() {
+		// TODO Auto-generated method stub
+		return linkmon.getCurrentAnimation();
+	}
+
+	public void setAnimiationType(int currentAnimation) {
+		// TODO Auto-generated method stub
+		linkmon.setCurrentAnimation(currentAnimation);
+	}
+
+	public int getDirection() {
+		// TODO Auto-generated method stub
+		return linkmon.getDirection();
+	}
+
+	public boolean getIsMoving() {
+		// TODO Auto-generated method stub
+		return linkmon.isMoving();
+	}
+
+	public List<Poop> getPoopList() {
+		// TODO Auto-generated method stub
+		return linkmon.getPoopList();
+	}
+
+	public LinkmonStats getStats() {
+		// TODO Auto-generated method stub
+		return linkmon.getStats();
 	}
 
 	@Override
-	public boolean onNotify(ScreenEvent event) {
+	public boolean onNotify(ControllerEvent event) {
 		// TODO Auto-generated method stub
 		switch(event.eventId) {
-			case(ScreenEvents.TRAIN_LINKMON): {
-				return false;
-			}
-			case(ScreenEvents.GET_LINKMON_STATS): {
-				getLinkmonStats((ILinkmonStats) event.screen);
-				return false;
-			}
-			case(ScreenEvents.GET_LINKMON_MOVES): {
-				getLinkmonMoves((IMovesScreen) event.screen);
-				return false;
-			}
-			case(ScreenEvents.SWAP_MOVE): {
-				swapMove(event.value, event.value2);
-				return false;
-			}
-			case(ScreenEvents.GET_CHOOSABLE_MOVES): {
-				getChoosableMoves((IMovesScreen) event.screen, event.value);
-				return false;
-			}
-			case(ScreenEvents.GET_LINKMON_ADDED_STATS): {
-				getLinkmonAddedStats((ILinkmonAddedStats) event.screen);
-				return false;
-			}
-			case(ScreenEvents.DEBUGGING): {
-				((DebuggingScreen)event.screen).updateLinkmonPosition(linkmon.getX(), linkmon.getY());
-				return false;
+			case(ControllerEvents.CLICKED_LINKMON): {
+				linkmon.setAngry(true);
+				break;
 			}
 		}
 		return false;
+	}
+
+	public int getId() {
+		// TODO Auto-generated method stub
+		return linkmon.getId();
+	}
+
+	public int getCareMistakes() {
+		// TODO Auto-generated method stub
+		return linkmon.getCareMistakes();
+	}
+
+	public BirthDate getBirthDate() {
+		// TODO Auto-generated method stub
+		return linkmon.getBirthDate();
+	}
+
+	public int getRank() {
+		// TODO Auto-generated method stub
+		return linkmon.getRank();
+	}
+
+	public void updateLoad() {
+		// TODO Auto-generated method stub
+		linkmon.updateLoad();
+	}
+
+	public long getElapsedPoop() {
+		// TODO Auto-generated method stub
+		return System.nanoTime()-linkmon.getLastPooped();
 	}
 }

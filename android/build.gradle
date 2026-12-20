@@ -1,11 +1,6 @@
 android {
-    buildToolsVersion "23.0.1"
-    compileSdkVersion 20
-	
-	lintOptions {
-        abortOnError false
-    }
-	
+    buildToolsVersion "23.0.2"
+    compileSdkVersion 23
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
@@ -78,8 +73,8 @@ eclipse {
     }
 
     jdt {
-        sourceCompatibility = 1.7
-        targetCompatibility = 1.7
+        sourceCompatibility = 1.6
+        targetCompatibility = 1.6
     }
 
     classpath {

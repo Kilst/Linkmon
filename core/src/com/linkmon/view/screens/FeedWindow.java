@@ -1,5 +1,7 @@
 package com.linkmon.view.screens;
 
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Texture;
@@ -9,35 +11,43 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.Tree;
+import com.badlogic.gdx.scenes.scene2d.ui.Tree.Node;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.linkmon.controller.ScreenController;
 import com.linkmon.eventmanager.EventManager;
-import com.linkmon.eventmanager.screen.ScreenEvent;
-import com.linkmon.eventmanager.screen.ScreenEvents;
+import com.linkmon.eventmanager.controller.ControllerEvent;
+import com.linkmon.eventmanager.controller.ControllerEvents;
+import com.linkmon.eventmanager.view.ViewEvent;
+import com.linkmon.eventmanager.view.ViewEvents;
 import com.linkmon.helpers.ResourceLoader;
-import com.linkmon.model.items.ItemType;
-import com.linkmon.view.UIRenderer;
+import com.linkmon.model.gameobject.items.Food;
+import com.linkmon.model.gameobject.items.Item;
+import com.linkmon.model.gameobject.items.ItemIds;
+import com.linkmon.model.gameobject.items.StatFood;
+import com.linkmon.view.WorldRenderer;
+import com.linkmon.view.screens.interfaces.IItems;
 import com.linkmon.view.screens.interfaces.IPlayerItems;
-import com.linkmon.view.screens.widgets.ISelectable;
 import com.linkmon.view.screens.widgets.ItemBox;
-import com.linkmon.view.screens.widgets.SelectableItemButton;
-import com.linkmon.view.screens.widgets.SelectionTable;
+import com.linkmon.view.screens.widgets.ItemButton;
 
 public class FeedWindow implements Screen, IPlayerItems {
 	
-	private Image backgroundImage;
 	private Table container;
+	private Table innerContainer;
 	private Table table;
-	private SelectionTable tableFeed;
-	private Table tableItems;
+	private Table tableLeft;
+	private Table tableRight;
 	private Group uiGroup;
+	private ItemButton food;
 
-	private ISelectable selectedItem;
+	private Item selectedItem;
 	
 	private Button backButton;
 	private Button feedButton;
@@ -50,73 +60,73 @@ public class FeedWindow implements Screen, IPlayerItems {
 	
 	private Skin skin;
 	
-	public FeedWindow(Group group, EventManager eManager) {
-		
+	private ScreenController screenController;
+	
+	private Image darken;
+	
+	public FeedWindow(Group group, ScreenController screenController, EventManager eManager) {
 		this.eManager = eManager;
-		
-		uiGroup = group;
-		
+		this.screenController = screenController;
 		skin = new Skin(Gdx.files.internal("Skins/uiskin.json"));
+		
 		skin2 = new Skin();
 		TextureAtlas uiAtlas = ResourceLoader.assetManager.get(ResourceLoader.UIAtlas, TextureAtlas.class);
 		skin2.addRegions(uiAtlas);
 		
-		TextButtonStyle buttonStyle = new TextButtonStyle();
+		darken = new Image(skin2.getDrawable("darkenWorld"));
+		darken.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+		darken.setColor(1f, 1f, 1f, 0.7f);
 		
-		buttonStyle.checked = skin2.getDrawable("button");
-		buttonStyle.down = skin2.getDrawable("button");
-		buttonStyle.up = skin2.getDrawable("button");
-		buttonStyle.font = skin.getFont("default-font");
-		
-		// Create Window Elements
-		
-		backgroundImage = new Image(skin2.getDrawable("feedBackground"));
-		backgroundImage.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-		
-		container = new Table();
+		uiGroup = group;
+		container = new Table(skin);
 		container.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-		container.setBackground(skin2.getDrawable("newContainer"));
+		
+		innerContainer = new Table();
+		innerContainer.setBackground(skin2.getDrawable("container"));
 		
 		Image image = new Image(new TextureRegion(new Texture(Gdx.files.internal("feedButton.png"))));
 		
 		table = new Table();
 		
-		tableFeed = new SelectionTable();
-		tableFeed.setBackground(skin2.getDrawable("tableNoHeading"));
+		tableLeft = new Table(skin);
+		tableLeft.setBackground(skin2.getDrawable("table"));
+		tableLeft.align(Align.topLeft);
 		
-		tableItems = new Table(skin);
-		tableItems.setBackground(skin2.getDrawable("tableNoHeading"));
+		tableRight = new Table(skin);
+		tableRight.setBackground(skin2.getDrawable("table"));
 		
+		TextureRegionDrawable back = new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("backButton.png"))));
+		backButton = new ImageButton(back);
 		
-		backButton = new TextButton("Back", buttonStyle);
-		
-		feedButton = new TextButton("Feed", buttonStyle);
+		TextureRegionDrawable feed = new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("feedButtonGreen.png"))));
+		feedButton = new ImageButton(feed);
 		
 		itemBox = new ItemBox();
+		
 		itemText = new Label("Item Name",skin);
 		
+		tableRight.add(itemBox).expand().align(Align.top);
+		tableRight.row();
+		tableRight.add(itemText).expand();
+		tableRight.row();
+		tableRight.add(feedButton).expand().align(Align.bottom).padTop(5*WorldRenderer.scaleXY);
 		
-		// Build Window Layout
+		table.add(tableRight).width(200f*WorldRenderer.scaleXY).expandY().fill().padLeft(20*WorldRenderer.scaleXY).padRight(20*WorldRenderer.scaleXY);
+		table.add(tableLeft).expand().fill().padLeft(20*WorldRenderer.scaleXY).padRight(20*WorldRenderer.scaleXY);
 		
-		tableItems.add(itemBox).expand().size(150*UIRenderer.scaleX, 150*UIRenderer.scaleX);
-		tableItems.row();
-		tableItems.add(itemText).expand();
-		tableItems.row();
-		tableItems.add(feedButton).expand().align(Align.bottom).pad(5*UIRenderer.scaleXY);
+//		table.debug();
+//		tableLeft.debug();
+//		tableRight.debug();
 		
-		table.add(tableItems).expandY().fill().padLeft(20*UIRenderer.scaleXY).padRight(20*UIRenderer.scaleXY);
-		table.add(tableFeed).expand().fill().padLeft(20*UIRenderer.scaleXY).padRight(20*UIRenderer.scaleXY);
-		tableFeed.align(Align.top);
-		
-		container.add(image);
-		container.row();
-		container.add(table).expand().fill();
-		container.row();
-		container.add(backButton).align(Align.right).padRight(-80f*UIRenderer.scaleX).padBottom(-90f*UIRenderer.scaleY);
-		
+		innerContainer.add(image);
+		innerContainer.row();
+		innerContainer.add(table).expand().fill();
+		innerContainer.row();
+		innerContainer.add(backButton).align(Align.right).size(128*WorldRenderer.scaleXY, 64*WorldRenderer.scaleXY);
+		container.add(innerContainer).size(Gdx.graphics.getWidth()/1.5f, Gdx.graphics.getHeight()/1.5f);
 		addListeners();
 		
-		eManager.notify(new ScreenEvent(ScreenEvents.GET_PLAYER_ITEMS, ItemType.FOOD, this));
+		tableRight.setVisible(true);
 	}
 	
 	private void addListeners() {
@@ -124,7 +134,7 @@ public class FeedWindow implements Screen, IPlayerItems {
 		backButton.addListener(new ClickListener(){
             @Override 
             public void clicked(InputEvent event, float x, float y){
-            	eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.PREVIOUS));
+            	eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
             }
 		});
 		
@@ -132,8 +142,8 @@ public class FeedWindow implements Screen, IPlayerItems {
             @Override 
             public void clicked(InputEvent event, float x, float y){
             	if(selectedItem != null) {
-            		eManager.notify(new ScreenEvent(ScreenEvents.USE_ITEM, ((SelectableItemButton)selectedItem).getItemId()));
-            		eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.PREVIOUS));
+            		eManager.notify(new ControllerEvent(ControllerEvents.ITEM_USED, selectedItem));
+            		eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
             	}
             }
 		});
@@ -142,7 +152,8 @@ public class FeedWindow implements Screen, IPlayerItems {
 	@Override
 	public void show() {
 		// TODO Auto-generated method stub
-		uiGroup.addActor(backgroundImage);
+		screenController.updateWindow(this);
+		uiGroup.addActor(darken);
 		uiGroup.addActor(container);
 		uiGroup.toFront();
 	}
@@ -150,11 +161,7 @@ public class FeedWindow implements Screen, IPlayerItems {
 	@Override
 	public void render(float delta) {
 		// TODO Auto-generated method stub
-		if(tableFeed.isUpdated()) {
-			selectedItem = tableFeed.getSelectedItem();
-			itemBox.addItemImage(ResourceLoader.getItemRegionFromId(((SelectableItemButton)selectedItem).getItemId()));
-			itemText.setText(((SelectableItemButton)selectedItem).getItemName());
-		}
+		
 	}
 
 	@Override
@@ -178,8 +185,8 @@ public class FeedWindow implements Screen, IPlayerItems {
 	@Override
 	public void hide() {
 		// TODO Auto-generated method stub
+		darken.remove();
 		container.remove();
-		backgroundImage.remove();
 	}
 
 	@Override
@@ -189,10 +196,32 @@ public class FeedWindow implements Screen, IPlayerItems {
 	}
 
 	@Override
-	public void addPlayerItem(int id, String name, int quantity, int price, int type, String itemText) {
+	public void setSelectedItem(Item item) {
 		// TODO Auto-generated method stub
-		SelectableItemButton item = new SelectableItemButton(id, name, quantity, price, type, itemText, tableFeed, uiGroup);
-		tableFeed.add(item).expandX().fillX();
+		selectedItem = item;
+		itemBox.addItemImage(ResourceLoader.getItemRegionFromId(selectedItem.getId()).getTexture());
+//		itemText.setFontScale(0.5f);
+		itemText.setText(selectedItem.getName());
+		tableRight.setVisible(true);
+	}
+
+	@Override
+	public void getPlayerItems(List<Item> items) {
+		Tree tree = new Tree(skin);
+		// TODO Auto-generated method stub
+		
+		Node node;
+		for(Item item : items) {
+			if(item.getClass() == Food.class || item.getClass() == StatFood.class) {
+				TextureRegion region = ResourceLoader.getItemRegionFromId(item.getId());
+				food = new ItemButton(new TextureRegionDrawable(region), eManager, item, this);
+				node = new Node(food);
+				tree.add(node);
+				//tableLeft.add(food).size(80*WorldRenderer.scaleXY, 80*WorldRenderer.scaleXY).pad(5*WorldRenderer.scaleXY);
+				Gdx.app.log("FeedWindow", "Item quantity: " + item.getQuantity());
+			}
+		}
+		tableLeft.add(tree).expand().fill();
 	}
 
 }

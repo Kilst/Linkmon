@@ -3,37 +3,23 @@ package com.linkmon.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.linkmon.model.gameobject.GameObject;
-import com.linkmon.model.gameobject.ObjectFactory;
-import com.linkmon.model.gameobject.ObjectId;
-import com.linkmon.model.items.components.ItemComponent;
+import com.linkmon.eventmanager.EventManager;
+import com.linkmon.model.gameobject.items.Item;
 
 public class Shop {
 	
-	private List<GameObject> items;
+	private List<Item> itemsList;
 	
-	public Shop() {
-		items = new ArrayList<GameObject>();
+	private EventManager eManager;
+	
+	public Shop(EventManager eManager) {
+		this.eManager = eManager;
 		
-		items.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.MEAT));
-		items.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.REVIVE_POTION));
-		items.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.POOPA_SCOOPA));
-		items.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.MEDICINE));
-		items.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.HEALTH_POTION));
-		items.add(ObjectFactory.getInstance().getObjectFromId(ObjectId.ENERGY_POTION));
+		itemsList = new ArrayList<Item>();
 	}
-	
-//	public void addItem(int itemId, int quantity) {
-//		GameObject item = ObjectFactory.getInstance().getObjectFromId(itemId);
-//		if(items.contains(item))
-//			((ItemComponent)item.getExtraComponents()).add(quantity);
-//		else
-//			items.add(item);
-//	}
 
-	public List<GameObject> getItems() {
+	public List<Item> getItems() {
 		// TODO Auto-generated method stub
-		return items;
+		return itemsList;
 	}
-
 }

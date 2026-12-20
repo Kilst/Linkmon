@@ -1,21 +1,10 @@
 apply plugin: "java"
 
-sourceCompatibility = 1.7
+sourceCompatibility = 1.6
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
-sourceSets {
-    main {
-        java.srcDirs = ["src"]
-    }
+sourceSets.main.java.srcDirs = [ "src/" ]
 
-    test {
-        java.srcDirs = ["test"]
-    }
-}
-
-dependencies {
-    testCompile 'junit:junit:4.13.2'
-}
 
 eclipse.project {
     name = appName + "-core"

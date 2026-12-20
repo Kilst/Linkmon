@@ -1,47 +1,45 @@
 package com.linkmon.view.screens;
 
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.linkmon.controller.ScreenController;
 import com.linkmon.eventmanager.EventManager;
-import com.linkmon.eventmanager.model.ModelEvent;
-import com.linkmon.eventmanager.model.ModelEvents;
-import com.linkmon.eventmanager.model.ModelListener;
-import com.linkmon.eventmanager.screen.ScreenEvent;
-import com.linkmon.eventmanager.screen.ScreenEvents;
+import com.linkmon.eventmanager.controller.ControllerEvent;
+import com.linkmon.eventmanager.controller.ControllerEvents;
 import com.linkmon.helpers.ResourceLoader;
-import com.linkmon.model.items.ItemType;
-import com.linkmon.view.UIRenderer;
-import com.linkmon.view.screens.interfaces.IShop;
-import com.linkmon.view.screens.widgets.ISelectable;
+import com.linkmon.model.gameobject.items.Item;
+import com.linkmon.view.WorldRenderer;
+import com.linkmon.view.screens.interfaces.IShopItems;
 import com.linkmon.view.screens.widgets.ItemBox;
-import com.linkmon.view.screens.widgets.SelectableItemButton;
-import com.linkmon.view.screens.widgets.SelectionTable;
+import com.linkmon.view.screens.widgets.ItemButton;
 
-public class ShopWindow implements Screen, IShop, ModelListener {
+public class ShopWindow implements Screen, IShopItems {
 	
-	private Image img;
 	private Table container;
-	private SelectionTable tableItems;
-	private Table buyTable;
+	private Table innerContainer;
+	private Table table;
+	private Table tableLeft;
+	private Table tableRight;
 	private Group uiGroup;
-	private SelectableItemButton item;
+	private ItemButton item;
 
-	private ISelectable selectedItem;
+	private Item selectedItem;
 	
 	private Button backButton;
 	private Button buyButton;
@@ -51,85 +49,63 @@ public class ShopWindow implements Screen, IShop, ModelListener {
 	private String itemPriceString = "Price: ";
 	private Label itemAmount;
 	private String itemAmountString = "Amount: ";
-	
 	private int amount = 1;
 	
 	private EventManager eManager;
 	
 	private Skin skin2;
 	
+	private ScreenController screenController;
+	
+	private Image darken;
+	
 	private Button addButton;
 	private boolean addPress;
 	private Button subtractButton;
 	private boolean subtractPress;
+	private int direction = 1;
 	
 	private long touchTime;
 	
-	private Skin skin;
-	
-	private Table heading;
-	
-	Label playerGold;
-	Image coinsImage;
-	String goldString = "Gold: ";
-	
-	ScrollPane scroll;
-	
-	public ShopWindow(Group group, EventManager eManager) {
-		
-		uiGroup = group;
+	public ShopWindow(Group group, ScreenController screenController, EventManager eManager) {
 		this.eManager = eManager;
-		eManager.addModelListener(this);
-		skin = new Skin(Gdx.files.internal("Skins/uiskin.json"));
+		this.screenController = screenController;
+		Skin skin = new Skin(Gdx.files.internal("Skins/uiskin.json"));
 		
 		skin2 = new Skin();
 		TextureAtlas uiAtlas = ResourceLoader.assetManager.get(ResourceLoader.UIAtlas, TextureAtlas.class);
 		skin2.addRegions(uiAtlas);
 		
-		ScrollPaneStyle scrollStyle = new ScrollPaneStyle();
+		darken = new Image(skin2.getDrawable("darkenWorld"));
+		darken.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+		darken.setColor(1f, 1f, 1f, 0.7f);
 		
-		TextButtonStyle buttonStyle = new TextButtonStyle();
-		
-		buttonStyle.checked = skin2.getDrawable("button");
-		buttonStyle.down = skin2.getDrawable("button");
-		buttonStyle.up = skin2.getDrawable("button");
-		buttonStyle.font = skin.getFont("default-font");
-		
-		
-		// Create Window Elements
-		
-		playerGold = new Label(goldString, skin);
-		coinsImage = new Image(skin2.getDrawable("coins"));
-		img = new Image(skin2.getDrawable("shopBackground"));
-		img.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-		
-		container = new Table();
-		container.setBackground(skin2.getDrawable("newContainer"));
+		uiGroup = group;
+		container = new Table(skin);
 		container.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 		
-		heading = new Table();
-		heading.setBackground(skin2.getDrawable("title"));
-		//heading.setSize(250, 136);
-		Label title = new Label("SHOP", skin);
-		//title.setFontScale(1.1f);
+		innerContainer = new Table();
+		innerContainer.setBackground(skin2.getDrawable("container"));
 		
-		tableItems = new SelectionTable();
-		tableItems.setBackground(skin2.getDrawable("tableNoHeading"));
-		tableItems.align(Align.topLeft);
+		Image image = new Image(new TextureRegion(new Texture(Gdx.files.internal("shopButton.png"))));
 		
-		buyTable = new Table();
-		buyTable.setBackground(skin2.getDrawable("tableNoHeading"));
+		table = new Table();
 		
-		scroll = new ScrollPane(tableItems, scrollStyle);
-		scroll.setScrollingDisabled(true, false);
+		tableLeft = new Table(skin);
+		tableLeft.setBackground(skin2.getDrawable("table"));
+		tableLeft.align(Align.topLeft);
 		
-		backButton = new TextButton("Back", buttonStyle);
-		backButton.setPosition(Gdx.graphics.getWidth()-backButton.getWidth()-Gdx.graphics.getWidth()/20, Gdx.graphics.getHeight()/15);
+		tableRight = new Table(skin);
+		tableRight.setBackground(skin2.getDrawable("table"));
 		
-		buyButton = new TextButton("Buy", buttonStyle);
+		TextureRegionDrawable back = new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("backButton.png"))));
+		backButton = new Button(back);
 		
-		addButton = new ImageButton(skin2.getDrawable("newAddButton"));
-		subtractButton = new ImageButton(skin2.getDrawable("newSubtractButton"));
+		TextureRegionDrawable feed = new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("feedButtonGreen.png"))));
+		buyButton = new ImageButton(feed);
+		
+		addButton = new ImageButton(skin2.getDrawable("addButton"));
+		subtractButton = new ImageButton(skin2.getDrawable("subtractButton"));
 		
 		itemBox = new ItemBox();
 		
@@ -142,44 +118,35 @@ public class ShopWindow implements Screen, IShop, ModelListener {
 		itemPrice  = new Label("Price: ",skin);
 		itemPrice.setFontScale(1.2f, 1.2f);
 		
-		Table bottomTable = new Table();
+		tableRight.add(itemBox).expand().align(Align.top).colspan(2);
+		tableRight.row();
+		tableRight.add(itemText).expand().colspan(2);
+		tableRight.row();
+		tableRight.add(subtractButton).size(60f*WorldRenderer.scaleXY, 60f*WorldRenderer.scaleXY).expandX().align(Align.right).padRight(15*WorldRenderer.scaleXY);
+		tableRight.add(addButton).size(60f*WorldRenderer.scaleXY, 60f*WorldRenderer.scaleXY).expandX().align(Align.left).padLeft(15*WorldRenderer.scaleXY);
+		tableRight.row();
+		tableRight.add(itemAmount).expand().colspan(2);
+		tableRight.row();
+		tableRight.add(itemPrice).expand().colspan(2);
+		tableRight.row();
+		tableRight.add(buyButton).expand().align(Align.bottom).colspan(2).padTop(5*WorldRenderer.scaleXY);
 		
+		table.add(tableRight).width(200f*WorldRenderer.scaleXY).expandY().fill().padLeft(20*WorldRenderer.scaleXY).padRight(20*WorldRenderer.scaleXY);
+		table.add(tableLeft).expand().fill().padLeft(20*WorldRenderer.scaleXY).padRight(20*WorldRenderer.scaleXY);
 		
-		// Build Window Layout
+//		table.debug();
+//		tableLeft.debug();
+//		tableRight.debug();
 		
-		heading.add(title).padBottom(15).align(Align.center);
-		heading.pack();
-		heading.setPosition((Gdx.graphics.getWidth()/2)-heading.getWidth()/2, Gdx.graphics.getHeight()-heading.getHeight()+(heading.getHeight()/8));
-		buyTable.add(itemBox).expand().align(Align.top).colspan(2).size(150*UIRenderer.scaleX, 150*UIRenderer.scaleX);
-		buyTable.row();
-		buyTable.add(itemText).expand().colspan(2);
-		buyTable.row();
-		buyTable.add(subtractButton).expandX().align(Align.right).padRight(5);
-		buyTable.add(addButton).expandX().align(Align.left).padLeft(5);
-		buyTable.row();
-		buyTable.add(itemAmount).expand().colspan(2);
-		buyTable.row();
-		buyTable.add(itemPrice).expand().colspan(2);
-		buyTable.row();
-		buyTable.add(buyButton).expand().align(Align.bottom).colspan(2).padTop(5*UIRenderer.scaleXY);
-		
-		
-		container.add(heading).colspan(3);
-		container.row();
-		container.add(buyTable).width(250*UIRenderer.scaleX).expandY().fill().padLeft(20*UIRenderer.scaleX).padRight(20*UIRenderer.scaleXY);
-		container.add(scroll).expand().fill().padLeft(20*UIRenderer.scaleX).padRight(20*UIRenderer.scaleX).colspan(2);
-		container.row();
-		
-		bottomTable.add(playerGold).padLeft(15*UIRenderer.scaleX);
-		bottomTable.add(coinsImage).align(Align.left).padLeft(15*UIRenderer.scaleX);
-		bottomTable.add(backButton).align(Align.right).pad(5*UIRenderer.scaleX).expandX();
-		container.add(bottomTable).colspan(3).expandX().fillX();
-		
-		
+		innerContainer.add(image);
+		innerContainer.row();
+		innerContainer.add(table).expand().fill();
+		innerContainer.row();
+		innerContainer.add(backButton).align(Align.right).pad(5*WorldRenderer.scaleXY);
+		container.add(innerContainer).size(Gdx.graphics.getWidth()/1.2f*WorldRenderer.scaleXY, Gdx.graphics.getHeight()/1.2f*WorldRenderer.scaleXY);
 		addListeners();
 		
-		// Get Shop Items and add them to Item Table
-		eManager.notify(new ScreenEvent(ScreenEvents.GET_SHOP_ITEMS, ItemType.ALL, this));
+		tableRight.setVisible(true);
 	}
 	
 	private void addListeners() {
@@ -187,7 +154,7 @@ public class ShopWindow implements Screen, IShop, ModelListener {
 		backButton.addListener(new ClickListener(){
             @Override 
             public void clicked(InputEvent event, float x, float y){
-            	eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.MENU_SCREEN));
+            	eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
             }
 		});
 		
@@ -195,11 +162,13 @@ public class ShopWindow implements Screen, IShop, ModelListener {
             @Override 
             public void clicked(InputEvent event, float x, float y){
             	if(selectedItem != null) {
-            		eManager.notify(new ScreenEvent(ScreenEvents.BUY_ITEM, ((SelectableItemButton)selectedItem).getItemId(), amount));
+            		selectedItem.setQuantity(amount);
+            		eManager.notify(new ControllerEvent(ControllerEvents.ITEM_BUY, selectedItem));
+//            		eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
+            		selectedItem.setQuantity(1);
             		amount = 1;
-            		itemAmount.setText(itemAmountString + amount);
-            		itemPrice.setText(itemPriceString + ((SelectableItemButton)selectedItem).getPrice());
-            		updateItemTable();
+            		itemAmount.setText("Amount: " + amount);
+            		itemPrice.setText("Price: " + selectedItem.getPrice());
             	}
             }
 		});
@@ -212,12 +181,12 @@ public class ShopWindow implements Screen, IShop, ModelListener {
             
             @Override 
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button){
-            	if(((SelectableItemButton)selectedItem)!= null) {
+            	if(selectedItem!= null) {
 	            	addPress = true;
 	            	touchTime = System.nanoTime();
 	            	amount+=1;
 	            	itemAmount.setText(itemAmountString + amount);
-	            	itemPrice.setText(itemPriceString + amount*((SelectableItemButton)selectedItem).getPrice());
+	            	itemPrice.setText(itemPriceString + amount*selectedItem.getPrice());
             	}
 				return true;
             }
@@ -235,13 +204,13 @@ public class ShopWindow implements Screen, IShop, ModelListener {
             
             @Override 
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button){
-            	if(((SelectableItemButton)selectedItem)!= null) {
+            	if(selectedItem!= null) {
 	            	subtractPress = true;
 	            	amount-=1;
 	            	if(amount < 1)
 	            		amount = 1;
 	            	itemAmount.setText(itemAmountString + amount);
-	            	itemPrice.setText(itemPriceString + amount*((SelectableItemButton)selectedItem).getPrice());
+	            	itemPrice.setText(itemPriceString + amount*selectedItem.getPrice());
 	            	touchTime = System.nanoTime();
             	}
 				return true;
@@ -252,9 +221,21 @@ public class ShopWindow implements Screen, IShop, ModelListener {
             }
 		});
 	}
-	
-	private void updateBuyTable() {
-		int direction = 0;
+
+	@Override
+	public void show() {
+		// TODO Auto-generated method stub
+		screenController.updateWindow(this);
+		uiGroup.addActor(darken);
+		uiGroup.addActor(container);
+		uiGroup.toFront();
+	}
+
+	@Override
+	public void render(float delta) {
+		// TODO Auto-generated method stub
+		
+//		Gdx.app.log("SHOPWINDOW", "Render");
 		if((subtractPress || addPress) && System.nanoTime() - touchTime > 1000000000 && selectedItem != null) {
 			if(addPress)
 				direction = 1;
@@ -264,43 +245,10 @@ public class ShopWindow implements Screen, IShop, ModelListener {
         		amount += direction;
         		if(amount < 1)
             		amount = 1;
-        		else if(amount > 99)
-            		amount = 99;
         		itemAmount.setText(itemAmountString + amount);
-            	itemPrice.setText(itemPriceString + amount*((SelectableItemButton)selectedItem).getPrice());
+            	itemPrice.setText(itemPriceString + amount*selectedItem.getPrice());
         	}
 		}
-		
-		if(tableItems.isUpdated()) {
-			selectedItem = tableItems.getSelectedItem();
-			itemBox.addItemImage(ResourceLoader.getItemRegionFromId(((SelectableItemButton)selectedItem).getItemId()));
-			itemText.setText(((SelectableItemButton)selectedItem).getItemName());
-			itemAmount.setText("Amount: 1");
-			amount = 1;
-			itemPrice.setText("Price: " + ((SelectableItemButton)selectedItem).getPrice());
-			tableItems.setUpdated(false);
-		}
-	}
-	
-	private void updateItemTable() {
-		
-		tableItems.reset();
-		eManager.notify(new ScreenEvent(ScreenEvents.GET_SHOP_ITEMS, ItemType.ALL, this));
-	}
-
-	@Override
-	public void show() {
-		// TODO Auto-generated method stub
-		uiGroup.addActor(img);
-		uiGroup.addActor(container);
-		uiGroup.addActor(heading);
-		uiGroup.addActor(backButton);
-	}
-
-	@Override
-	public void render(float delta) {
-		// TODO Auto-generated method stub
-		updateBuyTable();
 	}
 
 	@Override
@@ -324,10 +272,8 @@ public class ShopWindow implements Screen, IShop, ModelListener {
 	@Override
 	public void hide() {
 		// TODO Auto-generated method stub
-		img.remove();
+		darken.remove();
 		container.remove();
-		heading.remove();
-		backButton.remove();
 	}
 
 	@Override
@@ -335,32 +281,27 @@ public class ShopWindow implements Screen, IShop, ModelListener {
 		// TODO Auto-generated method stub
 		
 	}
-	
+
 	@Override
-	public void addShopItem(int id, String name, int quantity, int price, int type, String itemText) {
+	public void setSelectedItem(Item item) {
 		// TODO Auto-generated method stub
-		item = new SelectableItemButton(id, name, quantity, price, type, itemText, tableItems, uiGroup);
-		tableItems.addItem(item);
-		tableItems.invalidate();
-		scroll.invalidate();
-		tableItems.layout();
-		scroll.layout();
+		selectedItem = item;
+		amount = 1;
+		itemBox.addItemImage(ResourceLoader.getItemRegionFromId(selectedItem.getId()).getTexture());
+//		itemText.setFontScale(0.5f);
+		itemText.setText(selectedItem.getName());
+		itemAmount.setText("Amount: " + amount);
+		itemPrice.setText("Price: " + selectedItem.getPrice());
+		tableRight.setVisible(true);
 	}
 
 	@Override
-	public void getPlayerGold(int gold) {
+	public void getShopItems(List<Item> items) {
 		// TODO Auto-generated method stub
-		playerGold.setText(goldString+gold);
-	}
-
-	@Override
-	public void onNotify(ModelEvent event) {
-		// TODO Auto-generated method stub
-		switch(event.eventId) {
-			case(ModelEvents.UPDATE_GOLD): {
-				playerGold.setText("Gold: "+ event.value);
-				break;
-			}
+		for(Item shopItem : items) {
+			TextureRegion region = ResourceLoader.getItemRegionFromId(shopItem.getId());
+			item = new ItemButton(new TextureRegionDrawable(region), eManager, shopItem, this);
+			tableLeft.add(item).size(80*WorldRenderer.scaleXY, 80*WorldRenderer.scaleXY).pad(5*WorldRenderer.scaleXY);
 		}
 	}
 

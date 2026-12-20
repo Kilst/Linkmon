@@ -1,65 +1,48 @@
 package com.linkmon.controller;
 
-import com.badlogic.gdx.Gdx;
-import com.linkmon.eventmanager.screen.ScreenEvent;
-import com.linkmon.eventmanager.screen.ScreenEvents;
-import com.linkmon.eventmanager.screen.ScreenListener;
-import com.linkmon.model.Player;
+import java.util.List;
+
+import com.linkmon.eventmanager.EventManager;
 import com.linkmon.model.Shop;
-import com.linkmon.model.gameobject.GameObject;
-import com.linkmon.model.items.ItemType;
-import com.linkmon.model.items.components.ItemComponent;
-import com.linkmon.view.screens.interfaces.ILinkmonStats;
-import com.linkmon.view.screens.interfaces.IPlayerItems;
-import com.linkmon.view.screens.interfaces.IPlayerStats;
-import com.linkmon.view.screens.interfaces.IShop;
+import com.linkmon.model.gameobject.items.Item;
+import com.linkmon.model.gameobject.items.ItemFactory;
+import com.linkmon.model.gameobject.items.ItemIds;
 
-public class ShopController implements ScreenListener {
-	
+public class ShopController {
+
 	private Shop shop;
-	private Player player;
 	
-	public ShopController(Shop shop, Player player) {
-		this.shop = shop;
-		this.player = player;
-	}
+	private EventManager eManager;
 	
-	// View updates
-	
-	private void getShopItems(IShop window, int type) {
+	public ShopController(EventManager eManager) {
+		shop = new Shop(eManager);
+		this.eManager = eManager;
 		
-		int quantity = 0;
-		
-		for(GameObject itemObject : shop.getItems()) {
-			ItemComponent item = itemObject.getComponent(ItemComponent.class);
-			
-			for(GameObject playerItem : player.getItems()) {
-				Gdx.app.log("PC", "Test Item!  TypeId: " + type + "   ItemTypeId: " + item.getType());
-				if(playerItem.getId() == itemObject.getId()) {
-					quantity = ((ItemComponent)playerItem.getComponent(ItemComponent.class)).getQuantity();
-					break;
-				}
-				else
-					quantity = 0;
-			}
-			
-			if(type == ItemType.ALL) {
-				window.addShopItem(itemObject.getId(), itemObject.getName(), quantity, item.getPrice(), item.getType(), item.getItemText());
-				Gdx.app.log("PC", "Adding Item!");
-			}
-		}
+		addItem(ItemFactory.getItemFromId(ItemIds.REVIVE_POTION));
+		addItem(ItemFactory.getItemFromId(ItemIds.LARGE_MEAT));
+		addItem(ItemFactory.getItemFromId(ItemIds.SUPER_MEAT));
 	}
-
-	@Override
-	public boolean onNotify(ScreenEvent event) {
+	public List<Item> getItems() {
 		// TODO Auto-generated method stub
-		switch(event.eventId) {
-			case(ScreenEvents.GET_SHOP_ITEMS): {
-				getShopItems((IShop)event.screen, event.value);
-				return false;
+		return shop.getItems();
+	}
+	
+	private void addItem(Item newItem) {
+		boolean match = false;
+		for(Item item : shop.getItems()) {
+			if(item.getId() == newItem.getId()) {
+				item.add(newItem.getQuantity());
+				match = true;
+				break;
 			}
 		}
-	return false;
+		if(!match)
+			shop.getItems().add(newItem);
 	}
-
+	
+	private void removeItem(Item item) {
+		item.remove();
+		if(item.getQuantity() < 1)
+			shop.getItems().remove(item);
+	}
 }

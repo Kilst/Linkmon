@@ -1,6 +1,9 @@
 package com.linkmon.view.screens.interfaces;
 
-public interface IPlayerItems extends MyScreen {
-	
-	public void addPlayerItem(int id, String name, int quantity, int price, int type, String itemText);
+import java.util.List;
+
+import com.linkmon.model.gameobject.items.Item;
+
+public interface IPlayerItems extends IItems {
+	public void getPlayerItems(List<Item> items);
 }

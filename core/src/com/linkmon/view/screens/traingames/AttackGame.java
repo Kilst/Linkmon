@@ -3,18 +3,23 @@ package com.linkmon.view.screens.traingames;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
+import com.linkmon.controller.ScreenController;
 import com.linkmon.eventmanager.EventManager;
+import com.linkmon.eventmanager.controller.ControllerEvent;
+import com.linkmon.eventmanager.controller.ControllerEvents;
 import com.linkmon.eventmanager.messages.MessageEvent;
 import com.linkmon.eventmanager.messages.MessageEvents;
-import com.linkmon.eventmanager.screen.ScreenEvent;
-import com.linkmon.eventmanager.screen.ScreenEvents;
 import com.linkmon.helpers.ResourceLoader;
 import com.linkmon.helpers.Timer;
 import com.linkmon.view.screens.ScreenType;
@@ -100,13 +105,11 @@ public class AttackGame implements Screen {
 		hits.setText(hitsString + (20 - trainingBag.getHealth()) + amountString);
 		
 		if(30 - timer.getTotalElapsedTime() < 1) {
-			eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
-			eManager.notify(new MessageEvent(MessageEvents.GENERIC_MESSAGE, "FAILED", "You failed!", true));
+			eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
+			eManager.notify(new MessageEvent(MessageEvents.POOP_MISTAKE, "You failed!", true));
 		}
-		if(trainingBag.getHealth() < 1) {
-			eManager.notify(new ScreenEvent(ScreenEvents.TRAIN_LINKMON, StatType.ATTACK));
-			eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.STAT_INCREASE_SCREEN));
-		}
+		if(trainingBag.getHealth() < 1)
+			eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.STAT_INCREASE_SCREEN));
 			
 	}
 

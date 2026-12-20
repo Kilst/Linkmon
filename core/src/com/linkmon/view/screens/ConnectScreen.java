@@ -13,17 +13,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.linkmon.eventmanager.EventManager;
 import com.linkmon.eventmanager.controller.ControllerEvent;
 import com.linkmon.eventmanager.controller.ControllerEvents;
-import com.linkmon.eventmanager.network.NetworkEvent;
-import com.linkmon.eventmanager.network.NetworkEvents;
-import com.linkmon.eventmanager.network.NetworkListener;
-import com.linkmon.eventmanager.screen.ScreenEvent;
-import com.linkmon.eventmanager.screen.ScreenEvents;
 import com.linkmon.eventmanager.view.ViewEvent;
 import com.linkmon.eventmanager.view.ViewEvents;
-import com.linkmon.view.screens.interfaces.IOnlineScreen;
-import com.linkmon.view.screens.widgets.AnimationWidget;
+import com.linkmon.view.screens.widgets.LoadingWidget;
 
-public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
+public class ConnectScreen implements Screen {
 	
 	private Label label;
 	private Button cancelButton;
@@ -32,20 +26,17 @@ public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
 
 	private Skin skin;
 	
-	private boolean connected = false;
+	private boolean connected;
 	
 	EventManager eManager;
 	
-	AnimationWidget load;
+	LoadingWidget load;
 	
 	public ConnectScreen(Group group, EventManager eManager) {
 		
 		this.eManager = eManager;
 		uiGroup = group;
 		this.skin = new Skin(Gdx.files.internal("Skins/uiskin.json"));
-		connected = false;
-		eManager.addNetworkListener(this);
-		eManager.notify(new ScreenEvent(ScreenEvents.CONNECT_TO_SERVER));
 	}
 	
 	public void updateLabel(String text) {
@@ -58,8 +49,8 @@ public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
 	            @Override 
 	            public void clicked(InputEvent event, float x, float y){
 	            	eManager.notify(new ControllerEvent(ControllerEvents.CLOSE_CONNECTION));
+	            	eManager.notify(new ControllerEvent(ControllerEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
 	            	
-	            	eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.MAIN_UI));
 	            }
 		});
 	}
@@ -67,7 +58,7 @@ public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
 	@Override
 	public void show() {
 		// TODO Auto-generated method stub
-		
+		connected = true;
 		container = new Table(skin);
 		container.setSize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 		container.setBackground(skin.getDrawable("default-rect"));
@@ -77,13 +68,11 @@ public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
 		
 		cancelButton = new TextButton("Cancel",skin);
 		
-		load = new AnimationWidget(Gdx.files.internal("Animations/Loading/loading.pack"), 0.5f);
+		load = new LoadingWidget();
 		load.setPosition(Gdx.graphics.getWidth()/2-load.getWidth()/2, 0);
 		
+		container.row();
 		container.add(label);
-		container.row();
-		container.add(cancelButton);
-		container.row();
 		uiGroup.addActor(container);
 		uiGroup.addActor(load);
 		
@@ -94,8 +83,6 @@ public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
 	public void render(float delta) {
 		// TODO Auto-generated method stub
 		load.act(delta);
-		if(connected)
-			eManager.notify(new ScreenEvent(ScreenEvents.SWAP_SCREEN, ScreenType.ONLINE_SCREEN));
 	}
 
 	@Override
@@ -122,8 +109,6 @@ public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
 		label.remove();
 		load.remove();
 		container.remove();
-		
-		eManager.removeNetworkListener(this);
 	}
 
 	@Override
@@ -140,15 +125,4 @@ public class ConnectScreen implements Screen, IOnlineScreen, NetworkListener {
 		this.connected = connected;
 	}
 
-	@Override
-	public boolean onNotify(NetworkEvent event) {
-		// TODO Auto-generated method stub
-		switch(event.eventId) {
-			case(NetworkEvents.CONNECTED): {
-				connected = true;
-				break;
-			}
-		}
-		return false;
-	}
 }

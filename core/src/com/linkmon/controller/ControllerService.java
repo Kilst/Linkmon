@@ -1,132 +1,120 @@
 package com.linkmon.controller;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.linkmon.eventmanager.EventManager;
 import com.linkmon.game.GameClass;
-import com.linkmon.model.GameContext;
-import com.linkmon.model.World;
-import com.linkmon.model.gameobject.LibgdxObjectFactory;
-import com.linkmon.model.gameobject.ObjectFactory;
+import com.linkmon.model.ModelService;
+import com.linkmon.model.Player;
 
 public class ControllerService {
 	
-	private GameContext mService;
-	private LibgdxScreenController screenController;
-	
+	private ModelService modelService;
 	private PlayerController playerController;
 	private LinkmonController linkmonController;
-	private ShopController shopController;
-	
-	private NetworkController networkController;
-	
 	private WorldController worldController;
+	private ShopController shopController;
+	private NetworkController networkController;
+	private OnlineBattleController onlineBattleController;
+	private ScreenController screenController;
 	
-	private LibgdxInputController inputController;
+	private EventManager eManager;
+
+	public ControllerService(GameClass game, Group gameUi, float screenWidth, float screenHeight, EventManager eManager) {
+		
+		this.eManager = eManager;
+		
+		modelService = new ModelService(screenWidth, screenHeight, this.eManager);
+		
+		playerController = new PlayerController(modelService.getPlayer(), eManager);
+		
+		linkmonController = new LinkmonController(modelService.getPlayer().getLinkmon(), eManager);
+		
+		worldController = new WorldController(eManager, modelService.getWorld());
+		
+		shopController = new ShopController(eManager);
+		
+		onlineBattleController = new OnlineBattleController(modelService, eManager);
+		
+		networkController = new NetworkController(eManager, modelService.getPlayer());
+		
+		screenController = new ScreenController(game, linkmonController, playerController, shopController, onlineBattleController, gameUi, eManager);
+	}
 	
-	private LibgdxParticleController particleController;
+	public ControllerService(String playerName, int eggChoice, GameClass game, Group gameUi, float screenWidth, float screenHeight, EventManager eManager) {
+		// TODO Auto-generated constructor stub
+		
+		this.eManager = eManager;
+		
+		modelService = new ModelService(playerName, eggChoice, screenWidth, screenHeight, this.eManager);
+		
+		playerController = new PlayerController(modelService.getPlayer(), eManager);
+		
+		linkmonController = new LinkmonController(modelService.getPlayer().getLinkmon(), eManager);
+		
+		worldController = new WorldController(eManager, modelService.getWorld());
+		
+		shopController = new ShopController(eManager);
+		
+		onlineBattleController = new OnlineBattleController(modelService, eManager);
+		
+		networkController = new NetworkController(eManager, modelService.getPlayer());
+		
+		screenController = new ScreenController(game, linkmonController, playerController, shopController, onlineBattleController, gameUi, eManager);
+	}
+
+	public ControllerService(Player player, GameClass game, Group gameUi, float screenWidth, float screenHeight, EventManager eManager) {
+		// TODO Auto-generated constructor stub
+		this.eManager = eManager;
+		
+		modelService = new ModelService(player, screenWidth, screenHeight, this.eManager);
+		
+		playerController = new PlayerController(modelService.getPlayer(), eManager);
+		
+		linkmonController = new LinkmonController(modelService.getPlayer().getLinkmon(), eManager);
+		
+		worldController = new WorldController(eManager, modelService.getWorld());
+		
+		shopController = new ShopController(eManager);
+		
+		onlineBattleController = new OnlineBattleController(modelService, eManager);
+		
+		networkController = new NetworkController(eManager, modelService.getPlayer());
+		
+		screenController = new ScreenController(game, linkmonController, playerController, shopController, onlineBattleController, gameUi, eManager);
+	}
+
+	public void newGame(GameClass game, Group gameUi, float screenWidth, float screenHeight, EventManager eManager) {
+		
+	}
 	
-	private LocalBattleController localBattleController;
-	
-	private MiniGameController miniGameController;
-	
-	private SoundController soundController;
-	private SettingsController settingsController;
-	
-	public ControllerService(GameClass game, Group ui, EventManager eManager, SoundController sound, SettingsController settings) {
+	public void loadGame() {
 		
-		ObjectFactory.init(new LibgdxObjectFactory(), eManager);
-		
-		this.settingsController = settings;
-		
-		mService = new GameContext(eManager);
-		playerController = new PlayerController(mService.getPlayer());
-		linkmonController = new LinkmonController(mService.getPlayer().getLinkmon());
-		shopController = new ShopController(mService.getShop(), mService.getPlayer());
-		worldController = new WorldController(mService.getWorld(), eManager);
-		inputController = new LibgdxInputController(eManager, game);
-		particleController = new LibgdxParticleController(eManager);
-		
-		networkController = new NetworkController(eManager, mService.getPlayer());
-		
-		localBattleController = new LocalBattleController(mService.getPlayer(), eManager, playerController, worldController);
-		
-		miniGameController = new MiniGameController(eManager, worldController);
-		
-		soundController = sound;
-		
-		eManager.addScreenListener(playerController);
-		eManager.addScreenListener(linkmonController);
-		eManager.addScreenListener(shopController);
-		eManager.addScreenListener(worldController);
-		eManager.addScreenListener(particleController);
-		
-		eManager.addScreenListener(networkController);
-		
-		eManager.addScreenListener(localBattleController);
-		
-		eManager.addScreenListener(soundController);
-		
-		screenController = new LibgdxScreenController(game, ui, eManager, this);
-		
-		eManager.addScreenListener(screenController);
 	}
 	
 	public void update() {
+		modelService.update();
 		screenController.update();
-		worldController.update();
-		playerController.update();
-		localBattleController.update();
-		miniGameController.update();
-		
-		soundController.update();
-	}
-	
-	public LibgdxParticleController getParticleController() {
-		return particleController;
-	}
-	
-	public LibgdxInputController getInputController() {
-		return inputController;
-	}
-
-	public WorldController getWorldController() {
-		// TODO Auto-generated method stub
-		return worldController;
-	}
-
-	public void saveGame() {
-		// TODO Auto-generated method stub
-		mService.saveGame();
-	}
-
-	public void close() {
-		// TODO Auto-generated method stub
-		networkController.close();
-	}
-
-	public LocalBattleController getLocalBattleController() {
-		// TODO Auto-generated method stub
-		return localBattleController;
+		linkmonController.update();
 	}
 
 	public PlayerController getPlayerController() {
-		// TODO Auto-generated method stub
 		return playerController;
 	}
 
 	public LinkmonController getLinkmonController() {
-		// TODO Auto-generated method stub
 		return linkmonController;
 	}
 
-	public SoundController getSoundController() {
-		// TODO Auto-generated method stub
-		return soundController;
-	}
-	
-	public SettingsController getSettingsController() {
-		// TODO Auto-generated method stub
-		return settingsController;
+	public NetworkController getNetworkController() {
+		return networkController;
 	}
 
+	public OnlineBattleController getOnlineBattleController() {
+		return onlineBattleController;
+	}
+
+	public ScreenController getScreenController() {
+		return screenController;
+	}
 }
